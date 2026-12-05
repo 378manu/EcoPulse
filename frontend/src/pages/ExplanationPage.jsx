@@ -52,7 +52,7 @@ export function ExplanationPage() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="AI Environmental Risk Explanation"
+        title="AI-Powered Environmental Insights"
         subtitle="Short plain-language summary of current environmental conditions"
       />
 

@@ -28,7 +28,7 @@ const PAGE_TITLES = {
     subtitle: 'Prototype index combining air and heat risk',
   },
   '/explanation': {
-    title: 'AI Risk Explanation',
+    title: 'AI-Powered Environmental Insights',
     subtitle: 'Short plain-language summary of current conditions',
   },
   '/profile': {

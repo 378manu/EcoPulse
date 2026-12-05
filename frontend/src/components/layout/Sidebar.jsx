@@ -20,7 +20,7 @@ const NAV_ITEMS = [
   { to: '/recommendations', label: 'Recommendations', shortLabel: 'Actions', icon: ShieldCheck },
   { to: '/risk-map', label: 'H3 Risk Map', shortLabel: 'Map', icon: Map },
   { to: '/csi', label: 'CSI Score', shortLabel: 'CSI', icon: Gauge },
-  { to: '/explanation', label: 'AI Explanation', shortLabel: 'Explain', icon: Sparkles },
+  { to: '/explanation', label: 'Easy Understanding', shortLabel: 'Easy', icon: Sparkles },
   { to: '/profile', label: 'Profile', shortLabel: 'Profile', icon: User },
 ]
 

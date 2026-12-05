@@ -72,7 +72,7 @@ const FEATURE_CARDS = [
   },
   {
     to: '/explanation',
-    title: 'AI Risk Explanation',
+    title: 'AI-Powered Environmental Insights',
     description: 'Short plain-language overview of current readings.',
     icon: Sparkles,
   },
