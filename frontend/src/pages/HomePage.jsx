@@ -100,8 +100,20 @@ export function HomePage() {
           <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-accent-light px-3 py-1 text-xs font-medium text-text-primary">
             <MapPin className="w-3.5 h-3.5 shrink-0" />
             <span>
-              Approx. location: <strong>{location.name}</strong>
-              {location.district ? ` · ${location.district}` : ''}
+              {location.source === 'geolocation' ? (
+                <>
+                  Exact location:{' '}
+                  <strong>
+                    {location.exactAddress ||
+                      [location.name, location.district].filter(Boolean).join(', ')}
+                  </strong>
+                </>
+              ) : (
+                <>
+                  Approx. location: <strong>{location.name}</strong>
+                  {location.district ? ` · ${location.district}` : ''}
+                </>
+              )}
             </span>
           </div>
 

@@ -19,12 +19,24 @@ export function LocationBar({ h3Index = null, loading = false, onRefresh = null 
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-text-primary">
             <MapPin className="w-4 h-4 text-accent-green shrink-0" />
             <span>
-              Approx. location: <strong>{location.name}</strong>
-              {location.district ? ` · ${location.district}` : ''}
+              {location.source === 'geolocation' ? (
+                <>
+                  Exact location:{' '}
+                  <strong>
+                    {location.exactAddress ||
+                      [location.name, location.district].filter(Boolean).join(', ')}
+                  </strong>
+                </>
+              ) : (
+                <>
+                  Approx. location: <strong>{location.name}</strong>
+                  {location.district ? ` · ${location.district}` : ''}
+                </>
+              )}
             </span>
             {geoStatus === 'granted' && (
               <span className="rounded-full border border-border-subtle bg-accent-light px-2.5 py-0.5 text-[11px] font-medium text-text-primary">
-                Approximate area detected
+                Exact location detected
               </span>
             )}
             {(geoStatus === 'denied' || geoStatus === 'unavailable') && (

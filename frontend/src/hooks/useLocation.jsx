@@ -14,36 +14,117 @@ function findNearestPreset(lat, lng) {
       closest = preset
     }
   }
-  return bestDistSq < 0.25 ? closest : null
+  return bestDistSq < 0.0004 ? closest : null
 }
 
-async function resolveAreaName(lat, lng) {
-  try {
-    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(
-      lat
-    )}&longitude=${encodeURIComponent(lng)}&localityLanguage=en`
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
-    const timer = controller ? setTimeout(() => controller.abort(), 4000) : null
-    try {
-      const resp = await fetch(url, controller ? { signal: controller.signal } : undefined)
-      if (!resp.ok) return null
-      const data = await resp.json()
-      const area = data.locality || data.city || data.principalSubdivision || ''
-      const city =
-        data.city && data.city !== area
-          ? data.city
-          : data.principalSubdivision && data.principalSubdivision !== area
-            ? data.principalSubdivision
-            : ''
-      if (area) return { name: area, district: city || 'Detected area' }
-    } finally {
-      if (timer) clearTimeout(timer)
+function uniqueNonEmpty(items) {
+  const seen = new Set()
+  const out = []
+  for (const item of items) {
+    const clean = typeof item === 'string' ? item.trim() : ''
+    if (clean && !seen.has(clean.toLowerCase())) {
+      seen.add(clean.toLowerCase())
+      out.push(clean)
     }
-  } catch {
-    // Offline or blocked; fall back to preset proximity
   }
+  return out
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs = 5000) {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null
+  try {
+    const resp = await fetch(url, controller ? { signal: controller.signal } : undefined)
+    if (!resp.ok) return null
+    return await resp.json()
+  } catch {
+    return null
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
+}
+
+async function resolveExactLocation(lat, lng) {
+  const nominatimUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
+    lat
+  )}&lon=${encodeURIComponent(lng)}&zoom=18&addressdetails=1`
+  const nomData = await fetchJsonWithTimeout(nominatimUrl, 5000)
+  if (nomData?.address) {
+    const addr = nomData.address
+    const street = [
+      addr.house_number,
+      addr.road || addr.pedestrian || addr.residential || addr.footway,
+    ]
+      .filter(Boolean)
+      .join(' ')
+    const locality =
+      addr.neighbourhood ||
+      addr.quarter ||
+      addr.suburb ||
+      addr.hamlet ||
+      addr.village ||
+      addr.town ||
+      addr.city_district ||
+      ''
+    const city = addr.city || addr.town || addr.county || addr.state_district || ''
+    const statePostcode = [addr.state, addr.postcode].filter(Boolean).join(' ')
+    const exactParts = uniqueNonEmpty([
+      addr.amenity || addr.building,
+      street,
+      locality,
+      city,
+      statePostcode,
+    ])
+    const exactAddress = exactParts.join(', ') || nomData.display_name || ''
+    const name = locality || street || city || 'Current Location'
+    const districtParts = uniqueNonEmpty([city !== name ? city : '', addr.state])
+    if (exactAddress) {
+      return {
+        name,
+        district: districtParts.join(', ') || 'Detected location',
+        exactAddress,
+      }
+    }
+  }
+
+  const bdcUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(
+    lat
+  )}&longitude=${encodeURIComponent(lng)}&localityLanguage=en`
+  const bdcData = await fetchJsonWithTimeout(bdcUrl, 4000)
+  if (bdcData) {
+    const admin = [...(bdcData.localityInfo?.administrative || [])]
+      .filter((item) => item?.name && item.adminLevel && item.adminLevel > 2)
+      .sort((a, b) => (b.order || 0) - (a.order || 0))
+    const detailedParts = uniqueNonEmpty([
+      admin[0]?.name,
+      admin[1]?.name,
+      bdcData.locality,
+      bdcData.city,
+      bdcData.principalSubdivision,
+    ])
+    const exactAddress = detailedParts.join(', ')
+    const name = bdcData.locality || admin[0]?.name || bdcData.city || 'Current Location'
+    const districtParts = uniqueNonEmpty([
+      bdcData.city && bdcData.city !== name ? bdcData.city : '',
+      bdcData.principalSubdivision,
+    ])
+    if (exactAddress) {
+      return {
+        name,
+        district: districtParts.join(', ') || 'Detected location',
+        exactAddress,
+      }
+    }
+  }
+
   const nearest = findNearestPreset(lat, lng)
-  if (nearest) return { name: nearest.name, district: nearest.district }
+  if (nearest) {
+    return {
+      name: nearest.name,
+      district: nearest.district,
+      exactAddress: `${nearest.name}, ${nearest.district}`,
+    }
+  }
   return null
 }
 
@@ -100,8 +181,9 @@ export function LocationProvider({ children }) {
         const nearest = findNearestPreset(lat, lng)
         setCustomLocation({
           id: 'geolocation',
-          name: nearest ? nearest.name : 'Detecting area…',
-          district: nearest ? nearest.district : 'Locating city',
+          name: nearest ? nearest.name : 'Detecting exact location…',
+          district: nearest ? nearest.district : 'Resolving address',
+          exactAddress: nearest ? `${nearest.name}, ${nearest.district}` : null,
           lat,
           lng,
           source: 'geolocation',
@@ -110,12 +192,13 @@ export function LocationProvider({ children }) {
         setGeoError(null)
         setSelectionVersion((v) => v + 1)
 
-        const resolved = await resolveAreaName(lat, lng)
+        const resolved = await resolveExactLocation(lat, lng)
         if (resolved) {
           setCustomLocation({
             id: 'geolocation',
             name: resolved.name,
             district: resolved.district,
+            exactAddress: resolved.exactAddress,
             lat,
             lng,
             source: 'geolocation',
@@ -123,8 +206,9 @@ export function LocationProvider({ children }) {
         } else if (!nearest) {
           setCustomLocation({
             id: 'geolocation',
-            name: 'Current Area',
-            district: 'Detected location',
+            name: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+            district: 'Detected coordinates',
+            exactAddress: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
             lat,
             lng,
             source: 'geolocation',
@@ -140,7 +224,7 @@ export function LocationProvider({ children }) {
             : 'Unable to detect browser location. Choose a location manually.'
         )
       },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     )
   }, [])
 
