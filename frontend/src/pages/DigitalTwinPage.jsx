@@ -500,7 +500,7 @@ const representativeCell = useMemo(() => (cells.length > 0 ? cells[0] : null), [
   }, [])
 
   const validateForm = useCallback(() => {
-    const errors: string[] = []
+    const errors = []
     if (!newScenarioName || !newScenarioName.trim()) {
       errors.push('Scenario name is required.')
     }

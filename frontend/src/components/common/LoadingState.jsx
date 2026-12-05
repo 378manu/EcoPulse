@@ -1,4 +1,5 @@
 import { Loader } from 'lucide-react'
+import { cn } from '@/utils/cn'
 
 export function LoadingState({ className, message = 'Loading…', small = false }) {
   return (

@@ -1,0 +1,93 @@
+{
+  "version": "rec-rules-v1",
+  "description": "Deterministic rule thresholds for EcoPulse Smart Recommendation Engine (non-medical informational guidance).",
+  "thresholds": {
+    "pm25_elevated_ug_m3": 35.0,
+    "pm25_high_ug_m3": 60.0,
+    "pm10_elevated_ug_m3": 100.0,
+    "no2_elevated_ug_m3": 80.0,
+    "air_risk_elevated": 50.0,
+    "temperature_high_c": 32.0,
+    "temperature_extreme_c": 38.0,
+    "apparent_temperature_high_c": 35.0,
+    "humidity_high_pct": 70.0,
+    "heat_risk_elevated": 50.0,
+    "uv_index_high": 6.0,
+    "uv_index_very_high": 8.0,
+    "rainfall_heavy_mm": 10.0,
+    "wind_speed_high_kmh": 40.0,
+    "csi_elevated": 40.0
+  },
+  "rules": {
+    "R_COMBINED_POLLUTION_HEAT": {
+      "name": "Combined Air Pollution & Heat Stress",
+      "category": "Combined Stress",
+      "priority": "high",
+      "title": "Combine pollution and heat precautions",
+      "action": "Both air pollution and heat stress indicators are elevated. Limit strenuous outdoor activity, stay hydrated, rest in cool indoor spaces with filtered air where possible, and reschedule outdoor tasks to cooler, lower-traffic hours."
+    },
+    "R_ELEVATED_PM25": {
+      "name": "Elevated PM2.5 / Particulate Matter",
+      "category": "Air Quality",
+      "priority": "high",
+      "title": "Reduce prolonged outdoor exertion",
+      "action": "Fine particulate levels (PM2.5) exceed the configured threshold. Reduce prolonged or heavy outdoor exertion, avoid high-traffic roadsides, and keep indoor windows closed during peak pollution."
+    },
+    "R_ELEVATED_AIR_POLLUTION": {
+      "name": "Elevated Overall Air Risk / Coarse Dust or NO2",
+      "category": "Air Quality",
+      "priority": "moderate",
+      "title": "Limit exposure to outdoor pollutants",
+      "action": "Air pollutant levels or overall air risk are elevated. Prefer indoor or low-traffic routes and monitor updates before extended outdoor exercise."
+    },
+    "R_HIGH_HEAT_HUMIDITY": {
+      "name": "High Heat with High Humidity",
+      "category": "Heat & Climate",
+      "priority": "high",
+      "title": "Reduce strenuous outdoor activity in humid heat",
+      "action": "High temperature combined with elevated humidity reduces the body's ability to cool down. Avoid strenuous outdoor activity, take frequent breaks in shade or air-conditioned areas, and drink water regularly."
+    },
+    "R_HIGH_TEMPERATURE": {
+      "name": "High Temperature / Apparent Heat",
+      "category": "Heat & Climate",
+      "priority": "moderate",
+      "title": "Hydrate and take cooling breaks",
+      "action": "Ambient or apparent temperature is high. Drink water frequently, wear light breathable clothing, and take regular cooling breaks in shaded or ventilated spaces."
+    },
+    "R_HIGH_UV": {
+      "name": "High UV Index",
+      "category": "UV Exposure",
+      "priority": "moderate",
+      "title": "Use sun protection",
+      "action": "UV index is high. Wear broad-spectrum sunscreen, UV-protective sunglasses, and a wide-brimmed hat, and seek shade around midday."
+    },
+    "R_HEAVY_RAINFALL": {
+      "name": "Heavy Rainfall",
+      "category": "Weather",
+      "priority": "moderate",
+      "title": "Take precautions for heavy rainfall",
+      "action": "Significant rainfall is recorded. Allow extra travel time, avoid waterlogged underpasses or flooded streets, and monitor local weather updates."
+    },
+    "R_HIGH_WIND": {
+      "name": "High Wind Speed",
+      "category": "Weather",
+      "priority": "low",
+      "title": "Use caution in gusty winds",
+      "action": "Wind speeds are elevated. Secure loose outdoor items and watch for airborne dust or debris."
+    },
+    "R_LOW_STRESS_NORMAL": {
+      "name": "Low Observed Environmental Stress",
+      "category": "General",
+      "priority": "low",
+      "title": "Conditions within configured thresholds",
+      "action": "Available environmental indicators are currently below configured alert thresholds. Continue normal outdoor activities while staying hydrated and checking periodic updates."
+    },
+    "R_PARTIAL_DATA_NOTICE": {
+      "name": "Incomplete Environmental Data",
+      "category": "Data Notice",
+      "priority": "info",
+      "title": "Some environmental measurements are unavailable",
+      "action": "One or more weather or air-quality parameters are currently unavailable for this location. Recommendations above apply only to available parameters and do not imply missing indicators are safe."
+    }
+  }
+}
