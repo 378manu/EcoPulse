@@ -8,7 +8,6 @@ from enum import Enum
 from typing import Optional
 from uuid import UUID
 
-from geoalchemy2 import Geography
 from sqlalchemy import String, DateTime, Enum as SQLEnum, ForeignKey, Index, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship

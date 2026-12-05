@@ -1,9 +1,9 @@
 import { useState, useMemo, useCallback } from 'react'
-import { DEMO_LOCATIONS } from '@/lib/demoData'
+import { PRESET_LOCATIONS } from '@/lib/presetLocations'
 import { LocationContext } from '@/hooks/locationContext'
 
 export function LocationProvider({ children }) {
-  const [selectedId, setSelectedId] = useState(DEMO_LOCATIONS[0].id)
+  const [selectedId, setSelectedId] = useState(PRESET_LOCATIONS[0].id)
   const [customLocation, setCustomLocation] = useState(null)
   const [selectionVersion, setSelectionVersion] = useState(0)
   const [geoStatus, setGeoStatus] = useState('idle') // idle | requesting | granted | denied | unavailable
@@ -79,14 +79,14 @@ export function LocationProvider({ children }) {
 
   const location = useMemo(() => {
     if (customLocation) return customLocation
-    return DEMO_LOCATIONS.find((l) => l.id === selectedId) || DEMO_LOCATIONS[0]
+    return PRESET_LOCATIONS.find((l) => l.id === selectedId) || PRESET_LOCATIONS[0]
   }, [customLocation, selectedId])
 
   return (
     <LocationContext.Provider
       value={{
         location,
-        locations: DEMO_LOCATIONS,
+        locations: PRESET_LOCATIONS,
         selectLocation,
         setManualCoordinates,
         requestGeolocation,

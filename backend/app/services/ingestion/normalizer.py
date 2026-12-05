@@ -21,16 +21,6 @@ OME_OPEN_PARAMETERS: dict[str, Optional[tuple[str, str]]] = {
     "weathercode": None,  # weather code — not a measured value
 }
 
-# OpenAQ parameter -> (canonical parameter name, standardized unit)
-OPENAQ_PARAMETERS: dict[str, Optional[tuple[str, str]]] = {
-    "pm25": ("pm2.5", "µg/m³"),
-    "pm10": ("pm10", "µg/m³"),
-    "no2": ("no2", "µg/m³"),
-    "so2": ("so2", "µg/m³"),
-    "co": ("co", "µg/m³"),
-    "o3": ("o3", "µg/m³"),
-}
-
 
 # Open-Meteo air-quality parameter -> (canonical parameter name, standardized unit)
 OME_AIR_QUALITY_PARAMETERS: dict[str, tuple[str, str]] = {
@@ -338,43 +328,4 @@ def records_from_open_meteo_payload(
             )
             if norm["ok"] and norm["record_dict"]:
                 records.append(norm["record_dict"])
-    return records
-
-
-def records_from_openaq_payload(
-    payload: dict[str, Any],
-    provider_name: str,
-    latitude: Optional[float] = None,
-    longitude: Optional[float] = None,
-) -> list[dict[str, Any]]:
-    """Extract ObservationRecord dicts from a raw OpenAQ JSON *payload* dict."""
-    records: list[dict[str, Any]] = []
-    observations = payload.get("results") if isinstance(payload, dict) else None
-    if not observations:
-        return records
-    for item in observations:
-        param = item.get("parameter")
-        mapping = OPENAQ_PARAMETERS.get(param)
-        if mapping is None:
-            continue
-        canonical, unit = mapping
-        value = item.get("value")
-        ts = item.get("datetime")
-        ts_iso = normalize_timestamp(ts) if ts else None
-        if ts_iso is None:
-            continue
-        norm = _normalize_one(
-            parameter=canonical,
-            value=value,
-            unit=unit,
-            observation_ts=ts_iso,
-            data_type="observed",
-            provider=provider_name,
-            original_unit=item.get("unit"),
-            station=item.get("station"),
-            latitude=latitude,
-            longitude=longitude,
-        )
-        if norm["ok"] and norm["record_dict"]:
-            records.append(norm["record_dict"])
     return records

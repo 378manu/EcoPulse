@@ -4,7 +4,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/common/Ca
 import { SectionTitle } from '@/components/common/SectionTitle'
 import { EnvironmentalMap } from '@/components/maps/EnvironmentalMap'
 import { useLocationContext } from '@/hooks/locationContext'
-import { DEMO_LOCATIONS } from '@/lib/demoData'
+import { PRESET_LOCATIONS } from '@/lib/presetLocations'
 
 const GEOGRAPHIC_LEVELS = {
   INDIA: { label: 'India', center: [20.5937, 78.9629], zoom: 5 },
@@ -27,7 +27,7 @@ export function EnvironmentalMapPage() {
   const currentLevel = geoLevel === 'NEIGHBOURHOOD'
     ? { center: [location.lat, location.lng], zoom: 14 }
     : GEOGRAPHIC_LEVELS[geoLevel]
-  const neighborhoodList = DEMO_LOCATIONS.filter(l => l.district.includes('Bengaluru'))
+  const neighborhoodList = PRESET_LOCATIONS.filter((l) => l.district.includes('Bengaluru'))
 
   return (
     <div className="flex flex-col h-screen">

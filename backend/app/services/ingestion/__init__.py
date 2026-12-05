@@ -1,12 +1,4 @@
-"""EcoPulse data ingestion package.
-
-Exposes:
-- Provider connectors: OpenMeteoProvider, OpenAQProvider, OverpassProvider
-- Core types: ProviderSpec, ProviderResult, DataType, IngestionError
-- Normalizer and validator utilities
-- IngestionService for orchestration
-- DuplicateGuard for dedup tracking
-"""
+"""EcoPulse data ingestion package (Open-Meteo weather & CAMS air quality)."""
 
 from .base import (
     BaseProvider,
@@ -16,25 +8,17 @@ from .base import (
     ProviderSpec,
     http_get_json,
 )
+from .ingestion_service import DuplicateGuard, IngestionService
 from .normalizer import (
     OME_AIR_QUALITY_PARAMETERS,
     OME_OPEN_PARAMETERS,
-    OPENAQ_PARAMETERS,
     records_from_open_meteo_air_quality_payload,
     records_from_open_meteo_current_payload,
     records_from_open_meteo_payload,
-    records_from_openaq_payload,
     to_measurement_type,
 )
-from .validator import (
-    validate_coordinates,
-    normalize_timestamp,
-    ObservationRecord,
-)
-from .ingestion_service import IngestionService, DuplicateGuard
 from .open_meteo import OpenMeteoAirQualityProvider, OpenMeteoProvider
-from .openaq import OpenAQProvider
-from .osm import OverpassProvider
+from .validator import ObservationRecord, normalize_timestamp, validate_coordinates
 
 __all__ = [
     "BaseProvider",
@@ -45,11 +29,9 @@ __all__ = [
     "http_get_json",
     "OME_OPEN_PARAMETERS",
     "OME_AIR_QUALITY_PARAMETERS",
-    "OPENAQ_PARAMETERS",
     "records_from_open_meteo_payload",
     "records_from_open_meteo_current_payload",
     "records_from_open_meteo_air_quality_payload",
-    "records_from_openaq_payload",
     "to_measurement_type",
     "validate_coordinates",
     "normalize_timestamp",
@@ -58,6 +40,4 @@ __all__ = [
     "DuplicateGuard",
     "OpenMeteoProvider",
     "OpenMeteoAirQualityProvider",
-    "OpenAQProvider",
-    "OverpassProvider",
 ]

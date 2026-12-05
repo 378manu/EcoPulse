@@ -15,7 +15,6 @@ counts and treats low counts as insufficient data.
 
 from __future__ import annotations
 
-import math
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
@@ -24,7 +23,6 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.app.models import EnvironmentalObservation, Location
-from backend.database import Base
 from .geospatial.h3_service import DEFAULT_RESOLUTION, latlng_to_cell
 from .ingestion.normalizer import to_measurement_type
 

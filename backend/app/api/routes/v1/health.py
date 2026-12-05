@@ -10,7 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from ...deps import get_db
+from backend.database import get_db
 from ....schemas.responses import APIResponse, HealthResponse
 
 router = APIRouter(tags=["health"])

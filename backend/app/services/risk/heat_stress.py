@@ -27,7 +27,6 @@ and the calculation details (thresholds, flags, formula).
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -61,25 +60,6 @@ PARAM_MAP = {
 
 def normalize_param(param: str) -> str:
     return PARAM_MAP.get(param.lower().strip(), param.lower().strip())
-
-
-@dataclass
-class HeatMeasurement:
-    parameter: str
-    value: float
-    unit: str
-    timestamp: Optional[str] = None
-    obs_id: Optional[str] = None
-
-
-@dataclass
-class HeatStressResult:
-    overall_score: Optional[float]
-    per_parameter: Dict[str, Dict]
-    missing_params: List[str]
-    measurement_count: int
-    valid_param_count: int
-    methodology: str
 
 
 def calculate_heat_stress_risk(

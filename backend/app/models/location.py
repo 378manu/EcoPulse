@@ -6,8 +6,7 @@ Represents a named geographic location with PostGIS geography column.
 from typing import Optional
 
 from geoalchemy2 import Geography
-from sqlalchemy import String, func
-from sqlalchemy.dialects.postgresql import UUID as uuid
+from sqlalchemy import String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import BaseModelMixin, TimestampMixin

@@ -20,8 +20,6 @@ aggregated results.
 
 from __future__ import annotations
 
-from typing import Optional
-
 try:
     import h3
 except ImportError as exc:  # pragma: no cover - installed at runtime

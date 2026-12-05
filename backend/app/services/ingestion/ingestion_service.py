@@ -15,17 +15,13 @@ from typing import Any, List, Callable, Optional
 
 from sqlalchemy.orm import Session
 
-from .base import DataType, IngestionError
 from .normalizer import (
     records_from_open_meteo_air_quality_payload,
     records_from_open_meteo_current_payload,
     records_from_open_meteo_payload,
-    records_from_openaq_payload,
     to_measurement_type,
 )
 from .open_meteo import OpenMeteoAirQualityProvider, OpenMeteoProvider
-from .openaq import OpenAQProvider
-from .osm import OverpassProvider
 from ...models import DataSource, EnvironmentalObservation, Location
 
 logger = logging.getLogger(__name__)
@@ -220,57 +216,6 @@ class IngestionService:
             "longitude": longitude,
             "new_observations": persisted,
             "total_hourly_entries": len(result.payload.get("hourly", {}).get("time", [])) if result.payload else 0,
-        }
-
-    async def ingest_openaq(self, latitude: float, longitude: float) -> dict[str, Any]:
-        """Fetch OpenAQ data and persist new observations."""
-        provider = OpenAQProvider()
-        result = await provider.fetch(latitude, longitude)
-        records = records_from_openaq_payload(
-            payload=result.payload,
-            provider_name=result.provider,
-            latitude=latitude,
-            longitude=longitude,
-        )
-        persisted = await self._persist(records)
-        return {
-            "provider": result.provider,
-            "latitude": latitude,
-            "longitude": longitude,
-            "new_observations": persisted,
-            "total_measurements": len(result.payload.get("results", [])) if result.payload else 0,
-        }
-
-    async def ingest_geographic_context(self, latitude: float, longitude: float) -> dict[str, Any]:
-        """Fetch Overpass geographic context and persist as observations."""
-        provider = OverpassProvider()
-        result = await provider.fetch(latitude, longitude)
-        observations = result.payload.get("elements", []) if isinstance(result.payload, dict) else []
-        records: list[dict[str, Any]] = []
-        for el in observations:
-            if isinstance(el, dict) and "lat" in el and "lon" in el:
-                tags = el.get("tags", {})
-                rec = {
-                    "parameter_name": f"geo:{tags.get('name', 'unknown')}",
-                    "measured_value": 0.0,
-                    "unit": "dimensionless",
-                    "original_unit": None,
-                    "observation_ts": None,
-                    "data_type": "geographic_context",
-                    "provider": provider.spec.name,
-                    "station": None,
-                    "source_metadata": tags,
-                    "source_url": provider.spec.api_url,
-                    "latitude": el["lat"],
-                    "longitude": el["lon"],
-                }
-                records.append(rec)
-        persisted = await self._persist(records)
-        return {
-            "provider": provider.spec.name,
-            "latitude": latitude,
-            "longitude": longitude,
-            "new_observations": persisted,
         }
 
     async def ingest_location_monitoring(

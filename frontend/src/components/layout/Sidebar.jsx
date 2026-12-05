@@ -3,12 +3,6 @@ import { useLocation, NavLink } from 'react-router-dom'
 import {
   LayoutDashboard,
   Map,
-  Wind,
-  ThermometerSun,
-  LineChart,
-  Box,
-  FileText,
-  Settings,
   Menu,
   X,
 } from 'lucide-react'
@@ -16,13 +10,7 @@ import { cn } from '@/utils/cn'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Overview', icon: LayoutDashboard },
-  { to: '/map', label: 'Environmental Map', icon: Map },
-  { to: '/air-quality', label: 'Air Quality', icon: Wind },
-  { to: '/heat-climate', label: 'Heat & Climate', icon: ThermometerSun },
-  { to: '/analytics', label: 'Environmental Analytics', icon: LineChart },
-  { to: '/digital-twin', label: 'Digital Twin', icon: Box },
-  { to: '/community', label: 'Community Reports', icon: FileText },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/map', label: 'Environmental Risk Map', icon: Map },
 ]
 
 function navLinkClass({ isActive }) {

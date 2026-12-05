@@ -3,8 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .base import BaseProvider, DataType, ProviderResult, ProviderSpec, IngestionError
-from .base import http_get_json
+from .base import BaseProvider, DataType, ProviderResult, ProviderSpec
 
 
 class OpenMeteoProvider(BaseProvider):
