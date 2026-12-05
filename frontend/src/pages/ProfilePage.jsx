@@ -230,7 +230,7 @@ export function ProfilePage() {
           <button
             type="button"
             onClick={() => navigate('/recommendations')}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border-soft bg-surface-3 px-3 py-1.5 text-xs font-medium text-mist hover:bg-surface-2 transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-text-primary bg-transparent px-4 py-2 text-xs font-medium text-text-primary hover:bg-accent-light transition-colors cursor-pointer"
           >
             Skip profile
             <ArrowRight className="w-3.5 h-3.5" />
@@ -238,13 +238,13 @@ export function ProfilePage() {
         }
       />
 
-      <Card padded className="border-amber-soft/60 bg-surface-2">
-        <div className="flex items-start gap-2.5 text-xs text-mist">
-          <Lock className="w-4 h-4 text-amber shrink-0 mt-0.5" />
+      <Card padded className="border-risk-moderate bg-risk-moderate-tint">
+        <div className="flex items-start gap-2.5 text-xs text-text-primary">
+          <Lock className="w-4 h-4 text-text-primary shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-semibold text-amber">Privacy &amp; Optional Consent Notice</p>
-            <p className="text-muted leading-relaxed">{PRIVACY_NOTICE}</p>
-            <p className="text-[11px] text-muted-soft">
+            <p className="font-semibold text-text-primary">Privacy &amp; Optional Consent Notice</p>
+            <p className="text-text-secondary leading-relaxed">{PRIVACY_NOTICE}</p>
+            <p className="text-[11px] text-text-secondary">
               Only an anonymous profile UUID is kept in browser storage (never health fields).
               No account or login is required.
             </p>
@@ -253,14 +253,14 @@ export function ProfilePage() {
       </Card>
 
       {statusMessage && (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-subtle bg-emerald-subtle px-4 py-3 text-xs text-emerald-soft">
+        <div className="flex items-center gap-2 rounded-lg border border-border-subtle bg-accent-light px-4 py-3 text-xs font-medium text-text-primary">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{statusMessage}</span>
         </div>
       )}
 
       {(formError || error) && (
-        <div className="flex items-center gap-2 rounded-lg border border-rose-soft bg-rose-soft px-4 py-3 text-xs text-rose">
+        <div className="flex items-center gap-2 rounded-lg border border-risk-very-high/30 bg-risk-very-high-tint px-4 py-3 text-xs font-medium text-risk-very-high">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{formError || error}</span>
         </div>
@@ -277,315 +277,327 @@ export function ProfilePage() {
           />
         </Card>
       ) : profile && !isEditing ? (
-        <Card padded borderGradient>
-          <CardHeader className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <User className="w-4 h-4 text-emerald-soft" />
-              <CardTitle>Saved Profile Summary</CardTitle>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
+        <div className="space-y-6">
+          <Card padded borderGradient>
+            <CardHeader className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <User className="w-4 h-4 text-accent-green" />
+                <CardTitle>Saved Profile Summary</CardTitle>
+              </div>
               <button
                 type="button"
                 onClick={handleStartEdit}
-                className="rounded-lg border border-emerald-subtle bg-emerald-subtle px-3 py-1.5 text-xs font-medium text-emerald-soft hover:bg-surface-3 transition-colors"
+                className="min-h-[44px] rounded-lg border border-text-primary bg-transparent px-4 py-2 text-xs font-medium text-text-primary hover:bg-accent-light transition-colors cursor-pointer"
               >
                 Edit profile
               </button>
+            </CardHeader>
+
+            <CardContent className="space-y-4 text-xs">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-border-subtle bg-background p-3">
+                  <span className="block text-[11px] text-text-secondary">Display name</span>
+                  <span className="font-semibold text-text-primary">{profile.nickname || 'Not provided'}</span>
+                </div>
+                <div className="rounded-lg border border-border-subtle bg-background p-3">
+                  <span className="block text-[11px] text-text-secondary">Age / Age group</span>
+                  <span className="font-semibold text-text-primary">
+                    {profile.age != null
+                      ? `${profile.age}`
+                      : AGE_GROUPS.find((a) => a.value === profile.age_group)?.label || 'Not provided'}
+                  </span>
+                </div>
+                <div className="rounded-lg border border-border-subtle bg-background p-3">
+                  <span className="block text-[11px] text-text-secondary">Outdoor activity</span>
+                  <span className="font-semibold text-text-primary capitalize">
+                    {profile.outdoor_activity_level || 'Not provided'}
+                  </span>
+                </div>
+                <div className="rounded-lg border border-border-subtle bg-background p-3">
+                  <span className="block text-[11px] text-text-secondary">Typical outdoor time</span>
+                  <span className="font-semibold text-text-primary">
+                    {OUTDOOR_TIME_BANDS.find((t) => t.value === profile.outdoor_time_band)?.label ||
+                      'Not provided'}
+                  </span>
+                </div>
+                <div className="rounded-lg border border-border-subtle bg-background p-3">
+                  <span className="block text-[11px] text-text-secondary">Usual travel mode</span>
+                  <span className="font-semibold text-text-primary">
+                    {TRAVEL_MODES.find((m) => m.value === profile.travel_mode)?.label || 'Not provided'}
+                  </span>
+                </div>
+                <div className="rounded-lg border border-border-subtle bg-background p-3">
+                  <span className="block text-[11px] text-text-secondary">Sensitive health info</span>
+                  <span className="font-semibold text-text-primary">
+                    {profile.has_sensitive_data
+                      ? 'Encrypted on server (hidden by default)'
+                      : 'None stored'}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-subtle">
+                <span className="text-[11px] text-text-secondary">
+                  Profile UUID: <code className="font-mono text-text-primary">{profile.id}</code>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => navigate('/recommendations')}
+                  className="inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold text-text-primary hover:underline cursor-pointer"
+                >
+                  View tailored guidance on Recommendations
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card padded className="border-risk-very-high/30 bg-risk-very-high-tint">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1">
+                <h3 className="text-sm font-semibold text-risk-very-high">Delete Profile Data</h3>
+                <p className="text-xs text-text-secondary">
+                  Permanently erase this profile from the backend and clear the stored UUID from
+                  your browser.
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-soft bg-rose-soft px-3 py-1.5 text-xs font-medium text-rose hover:opacity-90 transition-opacity disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-risk-very-high bg-transparent px-4 py-2 text-xs font-semibold text-risk-very-high hover:bg-risk-very-high-tint transition-colors disabled:opacity-60 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {deleting ? 'Deleting…' : 'Delete my profile'}
               </button>
             </div>
-          </CardHeader>
-
-          <CardContent className="space-y-4 text-xs">
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-lg border border-border-soft bg-surface-2 p-3">
-                <span className="block text-[10px] text-muted-soft">Display name</span>
-                <span className="font-semibold text-mist">{profile.nickname || 'Not provided'}</span>
-              </div>
-              <div className="rounded-lg border border-border-soft bg-surface-2 p-3">
-                <span className="block text-[10px] text-muted-soft">Age / Age group</span>
-                <span className="font-semibold text-mist">
-                  {profile.age != null
-                    ? `${profile.age}`
-                    : AGE_GROUPS.find((a) => a.value === profile.age_group)?.label || 'Not provided'}
-                </span>
-              </div>
-              <div className="rounded-lg border border-border-soft bg-surface-2 p-3">
-                <span className="block text-[10px] text-muted-soft">Outdoor activity</span>
-                <span className="font-semibold text-mist capitalize">
-                  {profile.outdoor_activity_level || 'Not provided'}
-                </span>
-              </div>
-              <div className="rounded-lg border border-border-soft bg-surface-2 p-3">
-                <span className="block text-[10px] text-muted-soft">Typical outdoor time</span>
-                <span className="font-semibold text-mist">
-                  {OUTDOOR_TIME_BANDS.find((t) => t.value === profile.outdoor_time_band)?.label ||
-                    'Not provided'}
-                </span>
-              </div>
-              <div className="rounded-lg border border-border-soft bg-surface-2 p-3">
-                <span className="block text-[10px] text-muted-soft">Usual travel mode</span>
-                <span className="font-semibold text-mist">
-                  {TRAVEL_MODES.find((m) => m.value === profile.travel_mode)?.label || 'Not provided'}
-                </span>
-              </div>
-              <div className="rounded-lg border border-border-soft bg-surface-2 p-3">
-                <span className="block text-[10px] text-muted-soft">Sensitive health info</span>
-                <span className="font-semibold text-mist">
-                  {profile.has_sensitive_data
-                    ? 'Encrypted on server (hidden by default)'
-                    : 'None stored'}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-soft">
-              <span className="text-[11px] text-muted-soft">
-                Profile UUID: <code className="font-mono text-mist">{profile.id}</code>
-              </span>
-              <button
-                type="button"
-                onClick={() => navigate('/recommendations')}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-soft hover:underline"
-              >
-                View tailored guidance on Recommendations
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </CardContent>
-        </Card>
+          </Card>
+        </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Section A: Basic Information */}
-          <Card padded>
-            <CardHeader className="mb-4">
-              <CardTitle className="flex items-center gap-2 text-sm">
-                <User className="w-4 h-4 text-emerald-soft" />
-                A. Basic Information (All Optional)
-              </CardTitle>
-              <p className="text-xs text-muted">
-                Leave any field blank. EcoPulse does not require your name or age.
-              </p>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-3 text-xs">
-              <label className="space-y-1.5">
-                <span className="block font-medium text-mist">Nickname or display name</span>
-                <input
-                  type="text"
-                  maxLength={80}
-                  value={form.nickname}
-                  onChange={(e) => handleField('nickname', e.target.value)}
-                  placeholder="Optional nickname"
-                  className="w-full rounded-lg border border-border-soft bg-surface-2 px-3 py-2 text-xs text-mist focus:outline-none focus:ring-1 focus:ring-emerald"
-                />
-              </label>
-
-              <label className="space-y-1.5">
-                <span className="block font-medium text-mist">Age (0–120)</span>
-                <input
-                  type="number"
-                  min={0}
-                  max={120}
-                  value={form.age}
-                  onChange={(e) => handleField('age', e.target.value)}
-                  placeholder="Optional"
-                  className="w-full rounded-lg border border-border-soft bg-surface-2 px-3 py-2 text-xs text-mist focus:outline-none focus:ring-1 focus:ring-emerald"
-                />
-              </label>
-
-              <label className="space-y-1.5">
-                <span className="block font-medium text-mist">Age group</span>
-                <select
-                  value={form.age_group}
-                  onChange={(e) => handleField('age_group', e.target.value)}
-                  className="w-full rounded-lg border border-border-soft bg-surface-2 px-3 py-2 text-xs text-mist focus:outline-none focus:ring-1 focus:ring-emerald"
-                >
-                  {AGE_GROUPS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </CardContent>
-          </Card>
-
-          {/* Section B: Outdoor Activity Preferences */}
-          <Card padded>
-            <CardHeader className="mb-4">
-              <CardTitle className="flex items-center gap-2 text-sm">
-                <ShieldCheck className="w-4 h-4 text-emerald-soft" />
-                B. Outdoor Activity &amp; Travel Preferences (All Optional)
-              </CardTitle>
-              <p className="text-xs text-muted">
-                Used only to tailor wording and ordering of general environmental guidance.
-              </p>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-3 text-xs">
-              <label className="space-y-1.5">
-                <span className="block font-medium text-mist">Outdoor activity level</span>
-                <select
-                  value={form.outdoor_activity_level}
-                  onChange={(e) => handleField('outdoor_activity_level', e.target.value)}
-                  className="w-full rounded-lg border border-border-soft bg-surface-2 px-3 py-2 text-xs text-mist focus:outline-none focus:ring-1 focus:ring-emerald"
-                >
-                  {ACTIVITY_LEVELS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="space-y-1.5">
-                <span className="block font-medium text-mist">Typical outdoor time</span>
-                <select
-                  value={form.outdoor_time_band}
-                  onChange={(e) => handleField('outdoor_time_band', e.target.value)}
-                  className="w-full rounded-lg border border-border-soft bg-surface-2 px-3 py-2 text-xs text-mist focus:outline-none focus:ring-1 focus:ring-emerald"
-                >
-                  {OUTDOOR_TIME_BANDS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="space-y-1.5">
-                <span className="block font-medium text-mist">Usual travel mode</span>
-                <select
-                  value={form.travel_mode}
-                  onChange={(e) => handleField('travel_mode', e.target.value)}
-                  className="w-full rounded-lg border border-border-soft bg-surface-2 px-3 py-2 text-xs text-mist focus:outline-none focus:ring-1 focus:ring-emerald"
-                >
-                  {TRAVEL_MODES.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </CardContent>
-          </Card>
-
-          {/* Section C: Sensitive Health-Related Information */}
-          <Card padded className="border-amber-soft/50">
-            <CardHeader className="mb-4">
-              <CardTitle className="flex items-center gap-2 text-sm text-amber">
-                <Lock className="w-4 h-4" />
-                C. Optional Health-Related Information (Sensitive)
-              </CardTitle>
-              <p className="text-xs text-muted leading-relaxed">
-                Completely optional and never required. Collected only with your explicit consent,
-                stored encrypted on the backend, never sent to an external AI model, never stored in
-                browser localStorage, and never used to diagnose or predict illness.
-              </p>
-            </CardHeader>
-
-            <CardContent className="space-y-4 text-xs">
-              <label className="flex items-start gap-2.5 rounded-lg border border-border-soft bg-surface-2 p-3 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={form.sensitive_data_consent}
-                  onChange={(e) => handleConsentToggle(e.target.checked)}
-                  className="mt-0.5 rounded border-border-soft accent-emerald-500"
-                />
-                <span className="text-mist leading-relaxed">
-                  <strong>Explicit Consent:</strong> I choose to share optional health-related
-                  details below. I understand why each field is collected and that EcoPulse never
-                  provides medical advice or diagnoses. (Unchecking clears these fields.)
-                </span>
-              </label>
-
-              <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Section A: Basic Information */}
+            <Card padded>
+              <CardHeader className="mb-4">
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <User className="w-4 h-4 text-accent-green" />
+                  A. Basic Information (All Optional)
+                </CardTitle>
+                <p className="text-xs text-text-secondary">
+                  Leave any field blank. EcoPulse does not require your name or age.
+                </p>
+              </CardHeader>
+              <CardContent className="grid gap-4 sm:grid-cols-3 text-xs">
                 <label className="space-y-1.5">
-                  <span className="block font-medium text-mist">
-                    User-declared health conditions
-                  </span>
-                  <span className="block text-[11px] text-muted-soft">
-                    Why collected: Optional user context only (never used for clinical risk or AI).
-                  </span>
+                  <span className="block font-medium text-text-primary">Nickname or display name</span>
                   <input
                     type="text"
-                    disabled={!form.sensitive_data_consent}
-                    value={form.health_conditions}
-                    onChange={(e) => handleField('health_conditions', e.target.value)}
-                    placeholder="Comma-separated (optional)"
-                    className="w-full rounded-lg border border-border-soft bg-surface-2 px-3 py-2 text-xs text-mist disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-emerald"
+                    maxLength={80}
+                    value={form.nickname}
+                    onChange={(e) => handleField('nickname', e.target.value)}
+                    placeholder="Optional nickname"
+                    className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs text-text-primary focus:border-text-primary focus:outline-none"
                   />
                 </label>
 
                 <label className="space-y-1.5">
-                  <span className="block font-medium text-mist">
-                    Environmental sensitivities
-                  </span>
-                  <span className="block text-[11px] text-muted-soft">
-                    Why collected: Note sensitivities such as dust, smoke, or heat (optional).
-                  </span>
+                  <span className="block font-medium text-text-primary">Age (0–120)</span>
                   <input
-                    type="text"
-                    disabled={!form.sensitive_data_consent}
-                    value={form.environmental_sensitivities}
-                    onChange={(e) => handleField('environmental_sensitivities', e.target.value)}
-                    placeholder="Comma-separated (optional)"
-                    className="w-full rounded-lg border border-border-soft bg-surface-2 px-3 py-2 text-xs text-mist disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-emerald"
+                    type="number"
+                    min={0}
+                    max={120}
+                    value={form.age}
+                    onChange={(e) => handleField('age', e.target.value)}
+                    placeholder="Optional"
+                    className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs text-text-primary focus:border-text-primary focus:outline-none"
                   />
                 </label>
 
                 <label className="space-y-1.5">
-                  <span className="block font-medium text-mist">User-reported symptoms</span>
-                  <span className="block text-[11px] text-muted-soft">
-                    Why collected: Optional self-notes only; never inferred into conditions.
-                  </span>
-                  <input
-                    type="text"
-                    disabled={!form.sensitive_data_consent}
-                    value={form.reported_symptoms}
-                    onChange={(e) => handleField('reported_symptoms', e.target.value)}
-                    placeholder="Comma-separated (optional)"
-                    className="w-full rounded-lg border border-border-soft bg-surface-2 px-3 py-2 text-xs text-mist disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-emerald"
-                  />
+                  <span className="block font-medium text-text-primary">Age group</span>
+                  <select
+                    value={form.age_group}
+                    onChange={(e) => handleField('age_group', e.target.value)}
+                    className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs text-text-primary focus:border-text-primary focus:outline-none"
+                  >
+                    {AGE_GROUPS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </CardContent>
+            </Card>
+
+            {/* Section B: Outdoor Activity Preferences */}
+            <Card padded>
+              <CardHeader className="mb-4">
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <ShieldCheck className="w-4 h-4 text-accent-green" />
+                  B. Outdoor Activity &amp; Travel Preferences (All Optional)
+                </CardTitle>
+                <p className="text-xs text-text-secondary">
+                  Used only to tailor wording and ordering of general environmental guidance.
+                </p>
+              </CardHeader>
+              <CardContent className="grid gap-4 sm:grid-cols-3 text-xs">
+                <label className="space-y-1.5">
+                  <span className="block font-medium text-text-primary">Outdoor activity level</span>
+                  <select
+                    value={form.outdoor_activity_level}
+                    onChange={(e) => handleField('outdoor_activity_level', e.target.value)}
+                    className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs text-text-primary focus:border-text-primary focus:outline-none"
+                  >
+                    {ACTIVITY_LEVELS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
                 </label>
 
                 <label className="space-y-1.5">
-                  <span className="block font-medium text-mist">Medications currently taken</span>
-                  <span className="block text-[11px] text-muted-soft">
-                    Why collected: Optional user record only; EcoPulse never gives medication advice.
-                  </span>
-                  <input
-                    type="text"
-                    disabled={!form.sensitive_data_consent}
-                    value={form.medications}
-                    onChange={(e) => handleField('medications', e.target.value)}
-                    placeholder="Comma-separated (optional)"
-                    className="w-full rounded-lg border border-border-soft bg-surface-2 px-3 py-2 text-xs text-mist disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-emerald"
-                  />
+                  <span className="block font-medium text-text-primary">Typical outdoor time</span>
+                  <select
+                    value={form.outdoor_time_band}
+                    onChange={(e) => handleField('outdoor_time_band', e.target.value)}
+                    className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs text-text-primary focus:border-text-primary focus:outline-none"
+                  >
+                    {OUTDOOR_TIME_BANDS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
                 </label>
-              </div>
-            </CardContent>
-          </Card>
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
+                <label className="space-y-1.5">
+                  <span className="block font-medium text-text-primary">Usual travel mode</span>
+                  <select
+                    value={form.travel_mode}
+                    onChange={(e) => handleField('travel_mode', e.target.value)}
+                    className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs text-text-primary focus:border-text-primary focus:outline-none"
+                  >
+                    {TRAVEL_MODES.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </CardContent>
+            </Card>
+
+            {/* Section C: Sensitive Health-Related Information */}
+            <Card padded className="border-risk-moderate">
+              <CardHeader className="mb-4">
+                <CardTitle className="flex items-center gap-2 text-sm text-text-primary">
+                  <Lock className="w-4 h-4 text-accent-green" />
+                  C. Optional Health-Related Information (Sensitive)
+                </CardTitle>
+                <p className="text-xs text-text-secondary leading-relaxed">
+                  Completely optional and never required. Collected only with your explicit consent,
+                  stored encrypted on the backend, never sent to an external AI model, never stored in
+                  browser localStorage, and never used to diagnose or predict illness.
+                </p>
+              </CardHeader>
+
+              <CardContent className="space-y-4 text-xs">
+                <label className="flex items-start gap-2.5 rounded-lg border border-border-subtle bg-background p-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={form.sensitive_data_consent}
+                    onChange={(e) => handleConsentToggle(e.target.checked)}
+                    className="mt-0.5 rounded border-border-subtle accent-text-primary"
+                  />
+                  <span className="text-text-primary leading-relaxed">
+                    <strong>Explicit Consent:</strong> I choose to share optional health-related
+                    details below. I understand why each field is collected and that EcoPulse never
+                    provides medical advice or diagnoses. (Unchecking clears these fields.)
+                  </span>
+                </label>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="space-y-1.5">
+                    <span className="block font-medium text-text-primary">
+                      User-declared health conditions
+                    </span>
+                    <span className="block text-[11px] text-text-secondary">
+                      Why collected: Optional user context only (never used for clinical risk or AI).
+                    </span>
+                    <input
+                      type="text"
+                      disabled={!form.sensitive_data_consent}
+                      value={form.health_conditions}
+                      onChange={(e) => handleField('health_conditions', e.target.value)}
+                      placeholder="Comma-separated (optional)"
+                      className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs text-text-primary disabled:opacity-50 focus:border-text-primary focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="space-y-1.5">
+                    <span className="block font-medium text-text-primary">
+                      Environmental sensitivities
+                    </span>
+                    <span className="block text-[11px] text-text-secondary">
+                      Why collected: Note sensitivities such as dust, smoke, or heat (optional).
+                    </span>
+                    <input
+                      type="text"
+                      disabled={!form.sensitive_data_consent}
+                      value={form.environmental_sensitivities}
+                      onChange={(e) => handleField('environmental_sensitivities', e.target.value)}
+                      placeholder="Comma-separated (optional)"
+                      className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs text-text-primary disabled:opacity-50 focus:border-text-primary focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="space-y-1.5">
+                    <span className="block font-medium text-text-primary">User-reported symptoms</span>
+                    <span className="block text-[11px] text-text-secondary">
+                      Why collected: Optional self-notes only; never inferred into conditions.
+                    </span>
+                    <input
+                      type="text"
+                      disabled={!form.sensitive_data_consent}
+                      value={form.reported_symptoms}
+                      onChange={(e) => handleField('reported_symptoms', e.target.value)}
+                      placeholder="Comma-separated (optional)"
+                      className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs text-text-primary disabled:opacity-50 focus:border-text-primary focus:outline-none"
+                    />
+                  </label>
+
+                  <label className="space-y-1.5">
+                    <span className="block font-medium text-text-primary">Medications currently taken</span>
+                    <span className="block text-[11px] text-text-secondary">
+                      Why collected: Optional user record only; EcoPulse never gives medication advice.
+                    </span>
+                    <input
+                      type="text"
+                      disabled={!form.sensitive_data_consent}
+                      value={form.medications}
+                      onChange={(e) => handleField('medications', e.target.value)}
+                      placeholder="Comma-separated (optional)"
+                      className="w-full min-h-[44px] rounded-lg border border-border-subtle bg-background px-3 py-2 text-xs text-text-primary disabled:opacity-50 focus:border-text-primary focus:outline-none"
+                    />
+                  </label>
+                </div>
+              </CardContent>
+            </Card>
+
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="submit"
                 disabled={submitting}
-                className="rounded-lg border border-emerald-subtle bg-emerald-subtle px-4 py-2 text-xs font-semibold text-emerald-soft hover:bg-surface-3 transition-colors disabled:opacity-60"
+                className="min-h-[44px] rounded-lg bg-accent-green px-4 py-2 text-xs font-semibold text-text-primary hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
               >
                 {submitting ? 'Saving…' : profileId ? 'Save profile changes' : 'Save profile'}
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/recommendations')}
-                className="rounded-lg border border-border-soft bg-surface-3 px-4 py-2 text-xs font-medium text-mist hover:bg-surface-2 transition-colors"
+                className="min-h-[44px] rounded-lg border border-text-primary bg-transparent px-4 py-2 text-xs font-medium text-text-primary hover:bg-accent-light transition-colors cursor-pointer"
               >
                 Skip profile
               </button>
@@ -596,26 +608,37 @@ export function ProfilePage() {
                     setForm(profileToForm(profile))
                     setEditOverride(false)
                   }}
-                  className="rounded-lg border border-border-soft px-3 py-2 text-xs text-muted hover:text-mist"
+                  className="min-h-[44px] rounded-lg border border-border-subtle bg-transparent px-4 py-2 text-xs font-medium text-text-secondary hover:text-text-primary cursor-pointer"
                 >
                   Cancel
                 </button>
               )}
             </div>
+          </form>
 
-            {profileId && (
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={deleting}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-rose-soft bg-rose-soft px-3.5 py-2 text-xs font-medium text-rose hover:opacity-90 transition-opacity disabled:opacity-60"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                {deleting ? 'Deleting…' : 'Delete my profile'}
-              </button>
-            )}
-          </div>
-        </form>
+          {profileId && (
+            <Card padded className="border-risk-very-high/30 bg-risk-very-high-tint">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <h3 className="text-sm font-semibold text-risk-very-high">Delete Profile Data</h3>
+                  <p className="text-xs text-text-secondary">
+                    Permanently erase this profile from the backend and clear the stored UUID from
+                    your browser.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  disabled={deleting}
+                  className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-risk-very-high bg-transparent px-4 py-2 text-xs font-semibold text-risk-very-high hover:bg-risk-very-high-tint transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  {deleting ? 'Deleting…' : 'Delete my profile'}
+                </button>
+              </div>
+            </Card>
+          )}
+        </div>
       )}
     </div>
   )

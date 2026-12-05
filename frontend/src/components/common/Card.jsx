@@ -12,9 +12,9 @@ export function Card({
     <div
       {...props}
       className={cn(
-        'relative rounded-xl border border-border bg-surface',
+        'relative rounded-xl border border-border-subtle bg-surface shadow-card text-text-primary',
         padded && 'p-5',
-        hover && 'transition-all duration-200 hover:bg-surface-2 hover:border-border-soft',
+        hover && 'transition-all duration-200 hover:border-accent-green hover:bg-surface',
         borderGradient && 'border-gradient',
         className
       )}
@@ -34,7 +34,7 @@ export function CardTitle({ className, children, ...props }) {
   return (
     <h3
       {...props}
-      className={cn('text-sm font-semibold tracking-tight text-mist', className)}
+      className={cn('text-sm font-semibold tracking-tight text-text-primary', className)}
     >
       {children}
     </h3>
@@ -45,7 +45,7 @@ export function CardDescription({ className, children, ...props }) {
   return (
     <p
       {...props}
-      className={cn('text-xs text-muted leading-relaxed', className)}
+      className={cn('text-xs text-text-secondary leading-relaxed', className)}
     >
       {children}
     </p>

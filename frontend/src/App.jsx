@@ -23,18 +23,18 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.error) {
       return (
-        <div className="min-h-screen bg-canvas text-mist flex items-center justify-center p-6">
-          <div className="max-w-md rounded-xl border border-rose-soft bg-surface p-6 space-y-3">
-            <h2 className="text-sm font-semibold text-rose">
+        <div className="min-h-screen bg-background text-text-primary flex items-center justify-center p-6">
+          <div className="max-w-md rounded-xl border border-risk-very-high/40 bg-surface shadow-card p-6 space-y-3">
+            <h2 className="text-sm font-semibold text-risk-very-high">
               Something went wrong rendering the view
             </h2>
-            <p className="text-xs text-muted">
+            <p className="text-xs text-text-secondary">
               {this.state.error?.message || 'Unexpected render error'}
             </p>
             <button
               type="button"
               onClick={() => this.setState({ error: null })}
-              className="rounded-lg border border-border-soft bg-surface-3 px-3 py-1.5 text-xs text-mist hover:bg-surface-2"
+              className="min-h-[44px] rounded-lg border border-text-primary bg-transparent px-4 py-2 text-xs font-medium text-text-primary hover:bg-accent-light transition-colors cursor-pointer"
             >
               Try again
             </button>

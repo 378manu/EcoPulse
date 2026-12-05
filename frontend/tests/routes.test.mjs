@@ -52,12 +52,12 @@ if (typeof globalThis.navigator === 'undefined') {
 }
 
 const ROUTES_TO_CHECK = [
-  { path: '/', expectedText: 'EcoPulse 2.0' },
-  { path: '/monitoring', expectedText: 'Not a medical tool' },
-  { path: '/recommendations', expectedText: 'Not a medical tool' },
-  { path: '/risk-map', expectedText: 'Not a medical tool' },
-  { path: '/csi', expectedText: 'Not a medical tool' },
-  { path: '/explanation', expectedText: 'Not a medical tool' },
+  { path: '/', expectedText: 'Understand your neighbourhood' },
+  { path: '/monitoring', expectedText: 'not a medical tool' },
+  { path: '/recommendations', expectedText: 'not a medical tool' },
+  { path: '/risk-map', expectedText: 'not a medical tool' },
+  { path: '/csi', expectedText: 'not a medical tool' },
+  { path: '/explanation', expectedText: 'not a medical tool' },
   { path: '/profile', expectedText: 'Your profile is optional.' },
 ]
 

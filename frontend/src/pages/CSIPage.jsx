@@ -7,6 +7,8 @@ import { ErrorState } from '@/components/common/ErrorState'
 import { EmptyState } from '@/components/common/EmptyState'
 import { CompoundStressCard } from '@/components/dashboard/CompoundStressCard'
 import { useMonitoringContext } from '@/hooks/monitoringContext'
+import { riskBadgeClasses, scoreLabel } from '@/lib/riskService'
+import { cn } from '@/utils/cn'
 
 export function CSIPage() {
   const { monitoring, loading, error, isStale, refresh } = useMonitoringContext()
@@ -55,11 +57,11 @@ export function CSIPage() {
       ) : (
         <>
           {!csiAvailable && (
-            <div className="flex items-start gap-2.5 rounded-lg border border-amber-soft bg-amber-soft px-4 py-3 text-xs text-amber">
+            <div className="flex items-start gap-2.5 rounded-lg border border-risk-moderate bg-risk-moderate-tint px-4 py-3 text-xs text-text-primary">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold">CSI not available</p>
-                <p className="mt-0.5">
+                <p className="mt-0.5 text-text-secondary">
                   Missing required inputs: {missingInputs.join('; ') || 'Air or Heat component missing'}.
                 </p>
               </div>
@@ -74,34 +76,46 @@ export function CSIPage() {
             <div className="lg:col-span-7 grid gap-6 sm:grid-cols-2">
               <Card padded borderGradient>
                 <CardHeader className="mb-3">
-                  <CardTitle>Air Pollution Risk Component</CardTitle>
-                  <p className="text-xs text-muted">50% weight · CPCB NAAQS thresholds</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle>Air Pollution Risk Component</CardTitle>
+                    {airAvailable && (
+                      <span
+                        className={cn(
+                          'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                          riskBadgeClasses(airRisk.overall_score)
+                        )}
+                      >
+                        {scoreLabel(airRisk.overall_score)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-text-secondary">50% weight · CPCB NAAQS thresholds</p>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-bold text-emerald-400">
+                    <span className="text-2xl font-bold text-text-primary">
                       {airAvailable ? Number(airRisk.overall_score).toFixed(1) : 'Not available'}
                     </span>
-                    {airAvailable && <span className="text-xs text-muted">/ 100</span>}
+                    {airAvailable && <span className="text-xs text-text-secondary">/ 100</span>}
                   </div>
                   {airAvailable ? (
                     <>
-                      <p className="text-xs text-muted-soft">
+                      <p className="text-xs text-text-secondary">
                         Highest contributor:{' '}
-                        <span className="text-mist font-medium">
+                        <span className="text-text-primary font-medium">
                           {airRisk.highest_contributor || '—'}
                         </span>
                       </p>
-                      <div className="space-y-1.5 border-t border-border-soft pt-2">
+                      <div className="space-y-1.5 border-t border-border-subtle pt-2">
                         {Object.entries(airRisk.per_parameter || {}).map(([key, p]) => (
                           <div
                             key={key}
-                            className="flex items-center justify-between text-xs text-muted-soft"
+                            className="flex items-center justify-between text-xs text-text-secondary"
                           >
                             <span>
                               {p.parameter} ({Number(p.measured_value).toFixed(1)} {p.unit})
                             </span>
-                            <span className="font-mono text-mist">
+                            <span className="font-mono font-medium text-text-primary">
                               {Number(p.score_0_100).toFixed(1)}
                             </span>
                           </div>
@@ -109,39 +123,51 @@ export function CSIPage() {
                       </div>
                     </>
                   ) : (
-                    <p className="text-xs text-amber">Air pollution inputs missing.</p>
+                    <p className="text-xs font-medium text-text-primary">Air pollution inputs missing.</p>
                   )}
                 </CardContent>
               </Card>
 
               <Card padded borderGradient>
                 <CardHeader className="mb-3">
-                  <CardTitle>Heat Stress Risk Component</CardTitle>
-                  <p className="text-xs text-muted">50% weight · Documented threshold flags</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <CardTitle>Heat Stress Risk Component</CardTitle>
+                    {heatAvailable && (
+                      <span
+                        className={cn(
+                          'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                          riskBadgeClasses(heatRisk.overall_score)
+                        )}
+                      >
+                        {scoreLabel(heatRisk.overall_score)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-text-secondary">50% weight · Documented threshold flags</p>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-2xl font-bold text-amber-400">
+                    <span className="text-2xl font-bold text-text-primary">
                       {heatAvailable ? Number(heatRisk.overall_score).toFixed(1) : 'Not available'}
                     </span>
-                    {heatAvailable && <span className="text-xs text-muted">/ 100</span>}
+                    {heatAvailable && <span className="text-xs text-text-secondary">/ 100</span>}
                   </div>
                   {heatAvailable ? (
                     <>
-                      <p className="text-xs text-muted-soft">
+                      <p className="text-xs text-text-secondary">
                         Valid parameters:{' '}
-                        <span className="text-mist font-medium">
+                        <span className="text-text-primary font-medium">
                           {heatRisk.valid_param_count} / 4
                         </span>
                       </p>
-                      <div className="space-y-1.5 border-t border-border-soft pt-2">
+                      <div className="space-y-1.5 border-t border-border-subtle pt-2">
                         {Object.entries(heatRisk.per_parameter || {}).map(([key, p]) => (
                           <div
                             key={key}
-                            className="flex items-center justify-between text-xs text-muted-soft"
+                            className="flex items-center justify-between text-xs text-text-secondary"
                           >
                             <span>{p.parameter}</span>
-                            <span className="font-mono text-mist">
+                            <span className="font-mono font-medium text-text-primary">
                               {Number(p.value).toFixed(1)} {p.unit} {p.stress_flag ? '⚠' : ''}
                             </span>
                           </div>
@@ -149,7 +175,7 @@ export function CSIPage() {
                       </div>
                     </>
                   ) : (
-                    <p className="text-xs text-amber">Heat stress inputs missing.</p>
+                    <p className="text-xs font-medium text-text-primary">Heat stress inputs missing.</p>
                   )}
                 </CardContent>
               </Card>

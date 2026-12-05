@@ -45,24 +45,20 @@ export function AppLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-mist selection:bg-emerald/30 overflow-x-hidden">
+    <div className="min-h-screen bg-background text-text-primary selection:bg-accent-light overflow-x-hidden">
       <LocationProvider>
         <MonitoringProvider>
           <ProfileProvider>
             <Sidebar />
-            <div className="lg:pl-72 relative min-h-screen flex flex-col pb-16 lg:pb-0">
+            <div className="lg:pl-72 relative min-h-screen flex flex-col pb-16 lg:pb-0 bg-background text-text-primary">
               <Topbar title={meta.title} subtitle={meta.subtitle} />
               <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-6 lg:px-6 lg:py-8">
                 <Outlet />
               </main>
-              <footer className="border-t border-border-soft bg-surface/60 px-4 py-4 lg:px-6">
-                <div className="mx-auto max-w-7xl flex items-center gap-2 text-xs text-amber">
-                  <ShieldAlert className="w-4 h-4 shrink-0" />
-                  <span>
-                    <strong className="font-semibold">Not a medical tool:</strong> EcoPulse 2.0 is
-                    an informational environmental platform and prototype index. It does not provide
-                    medical diagnoses or health advice.
-                  </span>
+              <footer className="border-t border-border-subtle bg-surface px-4 py-4 lg:px-6">
+                <div className="mx-auto max-w-7xl flex items-center gap-2 text-xs text-text-secondary">
+                  <ShieldAlert className="w-4 h-4 shrink-0 text-text-primary" />
+                  <span>EcoPulse 2.0 is not a medical tool. General environmental guidance only.</span>
                 </div>
               </footer>
             </div>

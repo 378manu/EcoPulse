@@ -25,10 +25,10 @@ const BADGE_LABELS = {
 }
 
 const BADGE_STYLES = {
-  MEASURED: 'border-emerald-subtle text-emerald-soft bg-emerald-subtle',
-  MODELLED: 'border-amber-soft text-amber bg-amber-soft',
-  FORECAST: 'border-sky-500/30 text-sky-300 bg-sky-500/10',
-  UNKNOWN: 'border-border-soft text-muted-soft bg-surface-3',
+  MEASURED: 'border-border-subtle text-text-primary bg-accent-light',
+  MODELLED: 'border-border-subtle text-text-primary bg-accent-light',
+  FORECAST: 'border-border-subtle text-text-primary bg-accent-light',
+  UNKNOWN: 'border-border-subtle text-text-primary bg-accent-light/60',
 }
 
 function formatTimestamp(iso) {
@@ -52,14 +52,14 @@ function ConditionCard({ label, metric, icon: Icon }) {
       <CardContent className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="flex items-center justify-center w-8 h-8 rounded-lg border border-border-soft bg-surface-2 text-muted">
+            <div className="flex items-center justify-center w-8 h-8 rounded-lg border border-border-subtle bg-accent-light/40 text-text-primary">
               {Icon && <Icon className="w-4 h-4" />}
             </div>
-            <h3 className="text-xs font-semibold text-mist uppercase tracking-wider">{label}</h3>
+            <h3 className="text-xs font-semibold text-text-primary uppercase tracking-wider">{label}</h3>
           </div>
           <span
             className={cn(
-              'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
+              'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide',
               BADGE_STYLES[mType] || BADGE_STYLES.UNKNOWN
             )}
           >
@@ -68,15 +68,15 @@ function ConditionCard({ label, metric, icon: Icon }) {
         </div>
 
         <div className="flex items-baseline gap-1.5">
-          <span className={cn('text-2xl font-bold', available ? 'text-mist' : 'text-muted-soft')}>
+          <span className={cn('text-2xl font-bold', available ? 'text-text-primary' : 'text-text-secondary')}>
             {available ? Number(metric.value).toFixed(1) : 'Not available'}
           </span>
           {available && metric?.unit && metric.unit !== 'dimensionless' && (
-            <span className="text-xs text-muted">{metric.unit}</span>
+            <span className="text-xs text-text-secondary">{metric.unit}</span>
           )}
         </div>
 
-        <div className="space-y-1 pt-2 border-t border-border-soft text-[11px] text-muted-soft">
+        <div className="space-y-1 pt-2 border-t border-border-subtle text-[11px] text-text-secondary">
           <div className="flex items-center gap-1.5 truncate">
             <Database className="w-3 h-3 shrink-0" />
             <span className="truncate">
@@ -150,13 +150,13 @@ export function MonitoringPage() {
           {(providerErrors.weather || providerErrors.air_quality) && (
             <div className="space-y-2">
               {providerErrors.weather && (
-                <div className="flex items-center gap-2 rounded-lg border border-rose-soft bg-rose-soft px-3.5 py-2.5 text-xs text-rose">
+                <div className="flex items-center gap-2 rounded-lg border border-risk-very-high/30 bg-risk-very-high-tint px-3.5 py-2.5 text-xs font-medium text-risk-very-high">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>Weather provider error: {providerErrors.weather}</span>
                 </div>
               )}
               {providerErrors.air_quality && (
-                <div className="flex items-center gap-2 rounded-lg border border-rose-soft bg-rose-soft px-3.5 py-2.5 text-xs text-rose">
+                <div className="flex items-center gap-2 rounded-lg border border-risk-very-high/30 bg-risk-very-high-tint px-3.5 py-2.5 text-xs font-medium text-risk-very-high">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>Air quality provider error: {providerErrors.air_quality}</span>
                 </div>

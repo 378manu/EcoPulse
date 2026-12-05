@@ -71,13 +71,13 @@ export function Dropdown({
         }}
       >
         {trigger}
-        <ChevronDown className="w-4 h-4 text-muted" />
+        <ChevronDown className="w-4 h-4 text-text-secondary" />
       </div>
       {effectiveOpen && (
         <div
           ref={menuRef}
           className={cn(
-            'absolute z-50 mt-2 w-56 rounded-xl border border-border bg-surface-2 shadow-elevated',
+            'absolute z-50 mt-2 w-56 rounded-xl border border-border-subtle bg-surface shadow-elevated',
             align === 'right' ? 'right-0' : 'left-0',
             contentClassName
           )}
@@ -115,8 +115,8 @@ export function DropdownItem({
     }
   }
   const itemClassName = cn(
-    'flex items-center gap-2 w-full rounded-lg px-3 py-2 text-xs text-mist-soft',
-    active ? 'bg-surface-3 text-mist' : 'hover:bg-surface-3 hover:text-mist',
+    'flex items-center gap-2 w-full min-h-[44px] sm:min-h-[36px] rounded-lg px-3 py-2 text-xs text-text-primary transition-colors',
+    active ? 'bg-accent-light font-semibold text-text-primary' : 'hover:bg-accent-light/60 text-text-primary',
     className
   )
 
@@ -143,7 +143,7 @@ export function DropdownItem({
 
 export function DropdownSeparator({ className }) {
   return (
-    <div className={cn('mx-2 h-[1px] bg-border-soft my-1', className)} role="separator" />
+    <div className={cn('mx-2 h-[1px] bg-border-subtle my-1', className)} role="separator" />
   )
 }
 

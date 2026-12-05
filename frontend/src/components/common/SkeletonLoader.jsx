@@ -9,9 +9,9 @@ export function SkeletonLoader({ rows = 3, className }) {
         {Array.from({ length: rows }).map((_, i) => (
           <Card key={i} padded>
             <div className="animate-pulse space-y-3">
-              <div className="h-3 w-1/2 rounded bg-surface-3" />
-              <div className="h-7 w-1/3 rounded bg-surface-3" />
-              <div className="h-2.5 w-2/3 rounded bg-surface-3" />
+              <div className="h-3 w-1/2 rounded bg-accent-light/60" />
+              <div className="h-7 w-1/3 rounded bg-accent-light/60" />
+              <div className="h-2.5 w-2/3 rounded bg-accent-light/60" />
             </div>
           </Card>
         ))}
@@ -24,7 +24,7 @@ export function StaleDataBanner({ timestamp, className }) {
   return (
     <div
       className={cn(
-        'flex items-center gap-2 rounded-lg border border-amber-soft bg-amber-soft px-3.5 py-2.5 text-xs text-amber',
+        'flex items-center gap-2 rounded-lg border border-risk-moderate bg-risk-moderate-tint px-3.5 py-2.5 text-xs font-medium text-text-primary',
         className
       )}
       role="status"

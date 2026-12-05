@@ -25,10 +25,10 @@ const NAV_ITEMS = [
 
 function navLinkClass({ isActive }) {
   return cn(
-    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition-colors',
+    'flex items-center gap-3 min-h-[44px] rounded-lg px-3 py-2.5 text-xs transition-colors',
     isActive
-      ? 'bg-emerald-subtle text-emerald-soft border-r-2 border-emerald shadow-[0_0_0_1px_rgba(16,185,129,0.25)]'
-      : 'text-muted-soft hover:bg-surface-3 hover:text-mist border-r-2 border-transparent'
+      ? 'bg-accent-light text-text-primary font-semibold border-r-2 border-accent-green'
+      : 'font-medium text-text-secondary hover:bg-accent-light/50 hover:text-text-primary border-r-2 border-transparent'
   )
 }
 
@@ -57,7 +57,7 @@ export function Sidebar({ open = true, onClose }) {
   const visible = isMobile ? mobileOpen : open
 
   const sidebarClass = cn(
-    'fixed inset-y-0 left-0 z-50 w-72 flex flex-col border-r border-border bg-surface transition-transform duration-300 ease-in-out lg:translate-x-0 lg:flex',
+    'fixed inset-y-0 left-0 z-50 w-72 flex flex-col border-r border-border-subtle bg-background transition-transform duration-300 ease-in-out lg:translate-x-0 lg:flex',
     visible ? 'translate-x-0' : '-translate-x-full'
   )
 
@@ -81,15 +81,17 @@ export function Sidebar({ open = true, onClose }) {
           aria-hidden={isMobile && !mobileOpen}
           inert={isMobile && !mobileOpen}
         >
-          <div className="flex items-center gap-2.5 px-5 py-5 border-b border-border">
-            <div className="w-8 h-8 rounded-lg border border-emerald-subtle bg-emerald-subtle flex items-center justify-center text-emerald-deep font-bold text-xs tracking-tighter uppercase">
+          <div className="flex items-center gap-2.5 px-5 py-5 border-b border-border-subtle">
+            <div className="w-8 h-8 rounded-lg border border-accent-green bg-accent-green flex items-center justify-center text-text-primary font-bold text-xs tracking-tighter uppercase">
               EP
             </div>
             <div>
-              <div className="text-xs font-bold text-mist tracking-tighter uppercase leading-none">
+              <div className="text-xs font-bold text-text-primary tracking-tighter uppercase leading-none">
                 EcoPulse 2.0
               </div>
-              <div className="text-[10px] text-muted leading-none">Environmental Intelligence</div>
+              <div className="text-[10px] text-text-secondary leading-none mt-0.5">
+                Environmental Intelligence
+              </div>
             </div>
           </div>
 
@@ -111,8 +113,8 @@ export function Sidebar({ open = true, onClose }) {
                     className={cn(
                       'w-4 h-4 shrink-0',
                       isActiveClass(item.to, location.pathname)
-                        ? 'text-emerald-soft'
-                        : 'text-muted-soft'
+                        ? 'text-text-primary'
+                        : 'text-text-secondary'
                     )}
                   />
                   {item.label}
@@ -121,10 +123,10 @@ export function Sidebar({ open = true, onClose }) {
             })}
           </nav>
 
-          <div className="px-4 py-4 border-t border-border">
+          <div className="px-4 py-4 border-t border-border-subtle">
             <div className="flex items-center gap-3 text-xs">
-              <div className="w-2 h-2 rounded-full bg-emerald-soft animate-pulse" />
-              <span className="text-muted">7 active features</span>
+              <div className="w-2 h-2 rounded-full bg-accent-green animate-pulse" />
+              <span className="text-text-secondary">7 active features</span>
             </div>
           </div>
         </aside>
@@ -134,8 +136,8 @@ export function Sidebar({ open = true, onClose }) {
             type="button"
             onClick={() => setMobileOpen((p) => !p)}
             className={cn(
-              'fixed z-50 left-4 top-4 rounded-lg border border-border-soft bg-surface px-3 py-2 text-xs text-mist shadow-elevated lg:hidden',
-              mobileOpen ? 'text-emerald-soft border-emerald-subtle' : ''
+              'fixed z-50 left-3 top-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border border-border-subtle bg-surface px-2.5 py-2 text-xs text-text-primary shadow-card lg:hidden cursor-pointer',
+              mobileOpen ? 'bg-accent-light border-accent-green' : ''
             )}
             aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
             aria-expanded={mobileOpen}
@@ -149,7 +151,7 @@ export function Sidebar({ open = true, onClose }) {
       {/* Mobile bottom navigation bar */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-surface/95 backdrop-blur-md lg:hidden"
+        className="fixed bottom-0 inset-x-0 z-40 border-t border-border-subtle bg-background/95 backdrop-blur-md lg:hidden"
       >
         <div className="grid grid-cols-7 gap-0.5 px-1 py-1.5">
           {NAV_ITEMS.map((item) => {
@@ -161,8 +163,10 @@ export function Sidebar({ open = true, onClose }) {
                 to={item.to}
                 end={item.to === '/'}
                 className={cn(
-                  'flex flex-col items-center justify-center gap-0.5 rounded-md py-1 text-[10px] font-medium transition-colors',
-                  active ? 'text-emerald-soft bg-emerald-subtle' : 'text-muted-soft hover:text-mist'
+                  'flex flex-col items-center justify-center gap-0.5 min-h-[44px] rounded-md py-1 text-[10px] transition-colors',
+                  active
+                    ? 'bg-accent-light text-text-primary font-semibold border-b-2 border-accent-green'
+                    : 'font-medium text-text-secondary hover:text-text-primary'
                 )}
               >
                 <Icon className="w-4 h-4" />
