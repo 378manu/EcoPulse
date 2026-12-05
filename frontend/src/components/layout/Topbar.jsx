@@ -1,7 +1,8 @@
-import { MapPin, Navigation } from 'lucide-react'
+import { MapPin, Navigation, Sun, Moon } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { Dropdown, DropdownItem, DropdownSeparator } from '@/components/common/Dropdown'
 import { useLocationContext } from '@/hooks/locationContext'
+import { useTheme } from '@/hooks/useTheme'
 
 function LocationSelector({ location, locations, selectLocation }) {
   return (
@@ -49,6 +50,7 @@ function LocationSelector({ location, locations, selectLocation }) {
 
 export function Topbar({ title, subtitle }) {
   const { location, locations, selectLocation, requestGeolocation, geoStatus } = useLocationContext()
+  const { isDark, toggleTheme } = useTheme()
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-subtle bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/85">
@@ -66,6 +68,25 @@ export function Topbar({ title, subtitle }) {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            aria-pressed={isDark}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[38px] rounded-lg border border-text-primary bg-transparent px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-accent-light transition-colors cursor-pointer"
+          >
+            {isDark ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-text-primary" />
+                <span className="hidden sm:inline">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-text-primary" />
+                <span className="hidden sm:inline">Dark</span>
+              </>
+            )}
+          </button>
           <button
             type="button"
             onClick={requestGeolocation}
