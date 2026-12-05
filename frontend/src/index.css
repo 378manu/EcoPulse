@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   EcoPulse Design System — Botanical Light Palette & Dark Mode Tokens
+   EcoPulse Design System — Botanical Light Theme Tokens
    All tokens maintain WCAG AA (>= 4.5:1) text contrast.
    ============================================================================ */
 
@@ -45,85 +45,6 @@
   --shadow-elevated-token: 0 20px 25px -5px rgb(64 91 56 / 0.15), 0 8px 10px -6px rgb(64 91 56 / 0.08);
   --backdrop-overlay: rgba(64, 91, 56, 0.28);
   --map-attribution-bg: rgba(254, 253, 247, 0.85);
-}
-
-.dark,
-[data-theme="dark"] {
-  color-scheme: dark;
-
-  --background: #0B120E;
-  --surface: #121D17;
-  --surface-elevated: #18271E;
-  --border-subtle: #2A3F25;
-  --border-muted: #243429;
-
-  --accent-light: #2A3F25;
-  --accent-green: #7BA657;
-  --on-accent: #0B120E;
-
-  --text-primary: #E3EFE8;       /* 16.06:1 on #0B120E, 14.65:1 on #121D17 */
-  --text-secondary: #9FB6A6;     /* 8.78:1 on #0B120E, 8.00:1 on #121D17 */
-
-  --risk-low: #2A3F25;
-  --risk-low-text: #E3EFE8;      /* 9.68:1 */
-  --risk-moderate: #4A401F;
-  --risk-moderate-text: #FAF6EA; /* 9.51:1 */
-  --risk-high: #573B23;
-  --risk-high-text: #FAF6EA;     /* 9.46:1 */
-  --risk-very-high: #7C382B;
-  --risk-very-high-alt: #C26D54;
-  --risk-very-high-text: #FEFDF7;/* 8.39:1 */
-  --risk-very-high-tint: #3D201A;
-  --risk-very-high-tint-text: #FEFDF7;
-  --risk-insufficient: #2B332C;
-  --risk-insufficient-stroke: #9FB6A6;
-  --risk-insufficient-text: #E3EFE8; /* 11.02:1 */
-
-  --shadow-card-token: 0 1px 3px 0 rgb(0 0 0 / 0.45), 0 1px 2px -1px rgb(0 0 0 / 0.45);
-  --shadow-panel-token: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.45);
-  --shadow-elevated-token: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.45);
-  --backdrop-overlay: rgba(0, 0, 0, 0.55);
-  --map-attribution-bg: rgba(11, 18, 14, 0.75);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-
-    --background: #0B120E;
-    --surface: #121D17;
-    --surface-elevated: #18271E;
-    --border-subtle: #2A3F25;
-    --border-muted: #243429;
-
-    --accent-light: #2A3F25;
-    --accent-green: #7BA657;
-    --on-accent: #0B120E;
-
-    --text-primary: #E3EFE8;
-    --text-secondary: #9FB6A6;
-
-    --risk-low: #2A3F25;
-    --risk-low-text: #E3EFE8;
-    --risk-moderate: #4A401F;
-    --risk-moderate-text: #FAF6EA;
-    --risk-high: #573B23;
-    --risk-high-text: #FAF6EA;
-    --risk-very-high: #7C382B;
-    --risk-very-high-alt: #C26D54;
-    --risk-very-high-text: #FEFDF7;
-    --risk-very-high-tint: #3D201A;
-    --risk-very-high-tint-text: #FEFDF7;
-    --risk-insufficient: #2B332C;
-    --risk-insufficient-stroke: #9FB6A6;
-    --risk-insufficient-text: #E3EFE8;
-
-    --shadow-card-token: 0 1px 3px 0 rgb(0 0 0 / 0.45), 0 1px 2px -1px rgb(0 0 0 / 0.45);
-    --shadow-panel-token: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.45);
-    --shadow-elevated-token: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.45);
-    --backdrop-overlay: rgba(0, 0, 0, 0.55);
-    --map-attribution-bg: rgba(11, 18, 14, 0.75);
-  }
 }
 
 @theme {
