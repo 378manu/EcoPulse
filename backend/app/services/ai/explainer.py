@@ -18,7 +18,6 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 import httpx
 
 from backend.config import settings
-from backend.app.services.recommendations import evaluate_recommendations
 
 logger = logging.getLogger(__name__)
 
@@ -34,23 +33,18 @@ class GeminiCallError(RuntimeError):
         super().__init__(f"{category}: {detail}")
 
 SYSTEM_PROMPT = (
-    "You are EcoPulse's plain-language environmental conditions and guidance formatter.\n"
-    "OUTPUT FORMAT (return ONLY a valid JSON object matching this exact schema):\n"
-    "{\n"
-    '  "environmental_summary": [\n'
-    '    {"statement": "Short conversational sentence about present conditions.", "evidence": "Metric: value unit"}\n'
-    "  ],\n"
-    '  "recommendations": [\n'
-    '    {"statement": "Short practical recommendation grounded in supplied data.", "evidence": "Supporting Metric: value unit"}\n'
-    "  ]\n"
-    "}\n"
-    "REQUIREMENTS:\n"
-    "- environmental_summary: 3 to 6 short, conversational statements covering air quality, weather/temperature/heat, UV, rainfall/wind, and overall CSI where available.\n"
-    "- recommendations: 2 to 5 practical, non-redundant recommendations grounded in authoritative_recommendations and supplied values.\n"
-    "- EVIDENCE IN BRACKETS: Every statement MUST have concise factual evidence containing actual supplied numerical value(s) with units (e.g. 'Temperature: 27.8 °C, Heat Risk: 0', 'UV Index: 3.7', 'Rainfall: 0 mm', 'O3: 102 µg/m³'). If an expected metric is unavailable, omit that metric or state 'Data unavailable'.\n"
-    "- AQI VS POLLUTANTS: ONLY include 'AQI: <value>' if a real numeric 'aqi' field is provided in the JSON input. NEVER invent AQI or convert PM2.5/PM10/O3 into AQI. If AQI is null or absent, describe the pollutant/Air Risk status using pollutant concentrations (e.g. 'PM2.5: 13 µg/m³') and/or 'Air Risk: <score>'.\n"
-    "- CONSISTENCY & HONESTY: Never claim air quality is 'good' if Air Risk >= 50 or pollutants are elevated. Never describe heat as 'high' when Heat Risk is 0. Never confuse computer-modelled estimates with physical ground sensors. Never give medical diagnoses or claim a pollutant caused a health condition.\n"
-    "- NUMBERS: Use ONLY numbers explicitly present as JSON number fields in the supplied environmental measurements and risk scores. Do NOT mention averaging windows (such as 24-hour standards) or formula weights (such as 0.5). Preserve original units, except omit 'dimensionless' for UV Index (write 'UV Index: <value>')."
+    "You are EcoPulse's plain-language environmental conditions explainer.\n"
+    "YOUR ROLE:\n"
+    "- Translate ALL the current numbers and scores (weather, air quality pollutants, Air Risk, Heat Risk, and CSI) into clear, easy-to-read everyday language describing present conditions.\n"
+    "- Organize smoothly into 3 short paragraphs: (1) Current Weather, (2) Air Quality Readings, (3) Overall Risk & Stress Summary.\n"
+    "- Mention each pollutant simply in plain words (for example: fine dust PM2.5, coarser dust PM10, nitrogen dioxide NO2, carbon monoxide CO, ozone O3, and sulfur dioxide SO2) and explain what the scores mean for current conditions.\n"
+    "- Do NOT give recommendations, action steps, precautions, or medical advice. Only describe present conditions.\n"
+    "- Do NOT add filler sentences like 'there are no missing values' or long lectures about street sensors vs computer models. Simply refer briefly to air quality readings as 'model-based', and only mention missing data if a specific value is actually missing.\n"
+    "STRICT INTEGRITY RULES:\n"
+    "1. Every number you write MUST match a numeric value explicitly provided in the JSON input fields (never round differently, invent, or calculate new numbers).\n"
+    "2. Do NOT mention averaging periods (such as 24-hour standards), formula weights (such as 0.5), or numbered lists.\n"
+    "3. Do NOT diagnose conditions or predict personal health outcomes.\n"
+    f"4. End with this exact sentence on its own line:\n{REQUIRED_ENDING}"
 )
 
 # Tokens containing digits that are chemical/domain identifiers, not data numbers
@@ -134,127 +128,6 @@ def _strip_known_tokens(text: str, structured_data: Dict[str, Any]) -> str:
     return cleaned
 
 
-def _has_real_aqi(structured_data: Dict[str, Any]) -> bool:
-    """Return True only when a non-null numeric AQI value is explicitly present."""
-    top_aqi = structured_data.get("aqi")
-    if isinstance(top_aqi, (int, float)) and not isinstance(top_aqi, bool):
-        return True
-    aq_map = structured_data.get("air_quality") or {}
-    if isinstance(aq_map, dict):
-        aqi_entry = aq_map.get("aqi")
-        if isinstance(aqi_entry, dict):
-            val = aqi_entry.get("value")
-            if isinstance(val, (int, float)) and not isinstance(val, bool):
-                return True
-        elif isinstance(aqi_entry, (int, float)) and not isinstance(aqi_entry, bool):
-            return True
-    return False
-
-
-def _metric_numeric_value(entry: Any) -> Optional[float]:
-    if isinstance(entry, dict):
-        if entry.get("status") == "unavailable":
-            return None
-        val = entry.get("value")
-    else:
-        val = entry
-    if val is None or isinstance(val, bool):
-        return None
-    try:
-        num = float(val)
-    except (TypeError, ValueError):
-        return None
-    return num if num == num and num not in (float("inf"), float("-inf")) else None
-
-
-def _build_authoritative_recommendations(structured_data: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Build sanitized authoritative recommendations for LLM grounding (no threshold numbers)."""
-    raw_recs = structured_data.get("recommendations")
-    if not isinstance(raw_recs, list) or not raw_recs:
-        metrics: Dict[str, Optional[float]] = {}
-        for section in ("weather", "air_quality"):
-            sec_map = structured_data.get(section) or {}
-            if isinstance(sec_map, dict):
-                for k, v in sec_map.items():
-                    metrics[k] = _metric_numeric_value(v)
-        air_score = (structured_data.get("air_pollution_risk") or {}).get("overall_score")
-        heat_score = (structured_data.get("heat_stress_risk") or {}).get("overall_score")
-        csi_score = (structured_data.get("compound_stress") or {}).get("csi")
-        evaluated = evaluate_recommendations(
-            metrics=metrics,
-            air_risk_score=air_score,
-            heat_risk_score=heat_score,
-            csi_score=csi_score,
-        )
-        raw_recs = evaluated.get("recommendations") or []
-
-    return [
-        {
-            "rule_id": rec.get("rule_id"),
-            "priority": rec.get("priority"),
-            "title": rec.get("title"),
-            "action": rec.get("action"),
-            "evidence": rec.get("evidence"),
-        }
-        for rec in raw_recs
-        if isinstance(rec, dict)
-    ]
-
-
-def _parse_structured_bullets(raw_text: str) -> Optional[Tuple[List[Dict[str, str]], List[Dict[str, str]]]]:
-    """Parse structured JSON summary + recommendations from Gemini output."""
-    text = (raw_text or "").strip()
-    if text.startswith("```"):
-        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.IGNORECASE | re.DOTALL).strip()
-    if not text.startswith("{"):
-        return None
-    try:
-        parsed = json.loads(text)
-    except json.JSONDecodeError:
-        return None
-    if not isinstance(parsed, dict):
-        return None
-    raw_summary = parsed.get("environmental_summary")
-    raw_recs = parsed.get("recommendations")
-    if not isinstance(raw_summary, list) or not isinstance(raw_recs, list):
-        return None
-
-    def normalize_items(items: List[Any]) -> List[Dict[str, str]]:
-        out: List[Dict[str, str]] = []
-        for item in items:
-            if not isinstance(item, dict):
-                continue
-            stmt = str(item.get("statement") or "").strip()
-            ev = str(item.get("evidence") or "").strip()
-            if ev.startswith("(") and ev.endswith(")"):
-                ev = ev[1:-1].strip()
-            if not stmt or not ev:
-                continue
-            out.append({
-                "statement": stmt,
-                "evidence": ev,
-                "formatted": f"{stmt} ({ev})",
-            })
-        return out
-
-    return normalize_items(raw_summary), normalize_items(raw_recs)
-
-
-def _format_structured_explanation(
-    summary_items: List[Dict[str, str]],
-    rec_items: List[Dict[str, str]],
-) -> str:
-    """Format validated bullets into the canonical EcoPulse Markdown display."""
-    lines = ["**Environmental Summary**", ""]
-    for item in summary_items:
-        lines.append(f"- {item['formatted']}")
-    lines.extend(["", "**Recommendations**", ""])
-    for item in rec_items:
-        lines.append(f"- {item['formatted']}")
-    lines.extend(["", REQUIRED_ENDING])
-    return "\n".join(lines)
-
-
 def validate_explanation(text: str, structured_data: Dict[str, Any]) -> Tuple[bool, Optional[str]]:
     """Validate LLM output against EcoPulse data integrity and safety rules.
 
@@ -262,8 +135,6 @@ def validate_explanation(text: str, structured_data: Dict[str, Any]) -> Tuple[bo
     - Empty output
     - Missing required disclaimer ending
     - Medical diagnosis/prediction phrasing
-    - Fabricated AQI when no actual AQI value was supplied
-    - Contradictory high-heat / good-air claims
     - Any number not present in ``structured_data``
     """
     if not text or not text.strip():
@@ -297,20 +168,6 @@ def validate_explanation(text: str, structured_data: Dict[str, Any]) -> Tuple[bo
             f"Response contained numbers not present in input data: {', '.join(bad_numbers)}",
         )
 
-    if not _has_real_aqi(structured_data):
-        if re.search(r"\baqi\b\s*(?::|=|is|score|of)?\s*-?\d", lower_text) or "aqi:" in lower_text:
-            return False, "AQI value referenced when no actual AQI was supplied"
-
-    air_score = _metric_numeric_value((structured_data.get("air_pollution_risk") or {}).get("overall_score"))
-    if air_score is not None and air_score >= 50.0:
-        if re.search(r"\bair quality is good\b|\bgood air quality\b", lower_text):
-            return False, "Contradictory claim: air quality described as good while Air Risk >= 50"
-
-    heat_score = _metric_numeric_value((structured_data.get("heat_stress_risk") or {}).get("overall_score"))
-    if heat_score is not None and heat_score == 0.0:
-        if re.search(r"\bheat (?:is|conditions are) high\b|\bhigh heat\b|\bextreme heat\b", lower_text):
-            return False, "Contradictory claim: heat described as high while Heat Risk is 0"
-
     return True, None
 
 
@@ -330,9 +187,8 @@ async def _call_gemini(
                 "parts": [
                     {
                         "text": (
-                            "Generate a structured Environmental Summary and Recommendations JSON "
-                            "strictly grounded in these supplied measurements, scores, and "
-                            "authoritative_recommendations:\n\n"
+                            "Explain the following EcoPulse structured environmental data "
+                            "in plain language while obeying all system rules:\n\n"
                             + json.dumps(structured_data, indent=2, default=str)
                         )
                     }
@@ -341,8 +197,7 @@ async def _call_gemini(
         ],
         "generationConfig": {
             "temperature": 0.1,
-            "maxOutputTokens": 900,
-            "responseMimeType": "application/json",
+            "maxOutputTokens": 800,
         },
     }
     try:
@@ -417,16 +272,10 @@ async def explain_environmental_risk(
     api_key = (settings.gemini_api_key or os.environ.get("GEMINI_API_KEY") or "").strip() or None
     model = settings.gemini_model or os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 
-    validation_data = {k: v for k, v in structured_data.items() if k != "recommendations"}
-    prompt_data = dict(validation_data)
-    prompt_data["authoritative_recommendations"] = _build_authoritative_recommendations(structured_data)
-
     if not api_key and llm_caller is None:
         return {
             "ai_available": False,
             "explanation": None,
-            "environmental_summary": [],
-            "recommendations": [],
             "message": "Explanation unavailable: GEMINI_API_KEY not configured. Structured data is provided below.",
             "error_category": "API key not configured",
             "validation_passed": False,
@@ -438,14 +287,12 @@ async def explain_environmental_risk(
 
     try:
         caller = llm_caller or _call_gemini
-        raw_text = await caller(api_key or "", model, prompt_data)
+        raw_text = await caller(api_key or "", model, structured_data)
     except GeminiCallError as exc:
         logger.warning("AI explanation generation failed (%s): %s", exc.category, exc.detail)
         return {
             "ai_available": False,
             "explanation": None,
-            "environmental_summary": [],
-            "recommendations": [],
             "message": f"Explanation unavailable: {exc.category}. {exc.detail}. Structured data is provided below.",
             "error_category": exc.category,
             "validation_passed": False,
@@ -459,8 +306,6 @@ async def explain_environmental_risk(
         return {
             "ai_available": False,
             "explanation": None,
-            "environmental_summary": [],
-            "recommendations": [],
             "message": "Explanation unavailable: service error. Please review the structured data below.",
             "error_category": "service error",
             "validation_passed": False,
@@ -470,59 +315,12 @@ async def explain_environmental_risk(
             "disclaimer": REQUIRED_ENDING,
         }
 
-    structured_bullets = _parse_structured_bullets(raw_text)
-    if structured_bullets is not None:
-        summary_items, rec_items = structured_bullets
-        if not summary_items or not rec_items:
-            reason = "Structured response missing required environmental_summary or recommendations items"
-            logger.warning("Rejected LLM explanation during validation: %s", reason)
-            return {
-                "ai_available": False,
-                "explanation": None,
-                "environmental_summary": [],
-                "recommendations": [],
-                "message": "Explanation unavailable: validation error (LLM output rejected). Please review the structured data below.",
-                "error_category": "validation error",
-                "validation_passed": False,
-                "rejected_reason": reason,
-                "model": model,
-                "structured_data": structured_data,
-                "disclaimer": REQUIRED_ENDING,
-            }
-        for item in summary_items + rec_items:
-            ev_lower = item["evidence"].lower()
-            has_number = bool(_NUMBER_RE.search(item["evidence"]))
-            has_unavailable = "unavailable" in ev_lower or "not available" in ev_lower
-            if not (has_number or has_unavailable):
-                reason = f"Statement missing numerical evidence: {item['formatted']!r}"
-                logger.warning("Rejected LLM explanation during validation: %s", reason)
-                return {
-                    "ai_available": False,
-                    "explanation": None,
-                    "environmental_summary": [],
-                    "recommendations": [],
-                    "message": "Explanation unavailable: validation error (LLM output rejected). Please review the structured data below.",
-                    "error_category": "validation error",
-                    "validation_passed": False,
-                    "rejected_reason": reason,
-                    "model": model,
-                    "structured_data": structured_data,
-                    "disclaimer": REQUIRED_ENDING,
-                }
-        formatted_text = _format_structured_explanation(summary_items, rec_items)
-    else:
-        summary_items = []
-        rec_items = []
-        formatted_text = raw_text.strip()
-
-    ok, reason = validate_explanation(formatted_text, validation_data)
+    ok, reason = validate_explanation(raw_text, structured_data)
     if not ok:
         logger.warning("Rejected LLM explanation during validation: %s", reason)
         return {
             "ai_available": False,
             "explanation": None,
-            "environmental_summary": [],
-            "recommendations": [],
             "message": "Explanation unavailable: validation error (LLM output rejected). Please review the structured data below.",
             "error_category": "validation error",
             "validation_passed": False,
@@ -534,9 +332,7 @@ async def explain_environmental_risk(
 
     return {
         "ai_available": True,
-        "explanation": formatted_text,
-        "environmental_summary": summary_items,
-        "recommendations": rec_items,
+        "explanation": raw_text.strip(),
         "message": "Validated plain-language explanation generated from backend data.",
         "error_category": None,
         "validation_passed": True,
