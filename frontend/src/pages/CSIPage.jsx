@@ -10,6 +10,25 @@ import { useMonitoringContext } from '@/hooks/monitoringContext'
 import { riskBadgeClasses, scoreLabel } from '@/lib/riskService'
 import { cn } from '@/utils/cn'
 
+const PARAM_LABELS = {
+  pm25: 'PM2.5',
+  'pm2.5': 'PM2.5',
+  pm10: 'PM10',
+  no2: 'NO₂',
+  co: 'CO',
+  o3: 'O₃',
+  so2: 'SO₂',
+  temperature: 'Temperature',
+  apparent_temperature: 'Feels Like',
+  relative_humidity: 'Humidity',
+  wind_speed: 'Wind Speed',
+}
+
+function formatParamLabel(name) {
+  if (!name) return '—'
+  return PARAM_LABELS[String(name).toLowerCase()] || name
+}
+
 export function CSIPage() {
   const { monitoring, loading, error, isStale, refresh } = useMonitoringContext()
 
@@ -89,7 +108,9 @@ export function CSIPage() {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-text-secondary">50% weight · CPCB NAAQS thresholds</p>
+                  <p className="text-xs text-text-secondary">
+                    0–100 score · Higher values mean higher air pollution stress
+                  </p>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex items-baseline gap-1">
@@ -101,22 +122,26 @@ export function CSIPage() {
                   {airAvailable ? (
                     <>
                       <p className="text-xs text-text-secondary">
-                        Highest contributor:{' '}
+                        Main contributor:{' '}
                         <span className="text-text-primary font-medium">
-                          {airRisk.highest_contributor || '—'}
-                        </span>
+                          {formatParamLabel(airRisk.highest_contributor)}
+                        </span>{' '}
+                        · Driven by the highest pollutant sub-score.
                       </p>
-                      <div className="space-y-1.5 border-t border-border-subtle pt-2">
+                      <div className="space-y-2 border-t border-border-subtle pt-2.5">
                         {Object.entries(airRisk.per_parameter || {}).map(([key, p]) => (
                           <div
                             key={key}
-                            className="flex items-center justify-between text-xs text-text-secondary"
+                            className="flex items-center justify-between gap-2 text-xs text-text-secondary"
                           >
                             <span>
-                              {p.parameter} ({Number(p.measured_value).toFixed(1)} {p.unit})
+                              <strong className="font-medium text-text-primary">
+                                {formatParamLabel(p.parameter)}
+                              </strong>{' '}
+                              ({Number(p.measured_value).toFixed(1)} {p.unit})
                             </span>
                             <span className="font-mono font-medium text-text-primary">
-                              {Number(p.score_0_100).toFixed(1)}
+                              {Number(p.score_0_100).toFixed(1)} / 100
                             </span>
                           </div>
                         ))}
@@ -143,7 +168,9 @@ export function CSIPage() {
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-text-secondary">50% weight · Documented threshold flags</p>
+                  <p className="text-xs text-text-secondary">
+                    0–100 score · Based on heat, humidity, and wind thresholds
+                  </p>
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex items-baseline gap-1">
@@ -155,21 +182,29 @@ export function CSIPage() {
                   {heatAvailable ? (
                     <>
                       <p className="text-xs text-text-secondary">
-                        Valid parameters:{' '}
+                        Checked{' '}
                         <span className="text-text-primary font-medium">
-                          {heatRisk.valid_param_count} / 4
-                        </span>
+                          {heatRisk.valid_param_count} of 4
+                        </span>{' '}
+                        comfort conditions (temp &gt; 35 °C, feels-like &gt; 35 °C, humidity &gt; 80%).
                       </p>
-                      <div className="space-y-1.5 border-t border-border-subtle pt-2">
+                      <div className="space-y-2 border-t border-border-subtle pt-2.5">
                         {Object.entries(heatRisk.per_parameter || {}).map(([key, p]) => (
                           <div
                             key={key}
-                            className="flex items-center justify-between text-xs text-text-secondary"
+                            className="flex items-center justify-between gap-2 text-xs text-text-secondary"
                           >
-                            <span>{p.parameter}</span>
-                            <span className="font-mono font-medium text-text-primary">
-                              {Number(p.value).toFixed(1)} {p.unit} {p.stress_flag ? '⚠' : ''}
+                            <span className="font-medium text-text-primary">
+                              {formatParamLabel(p.parameter)}
                             </span>
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono font-medium text-text-primary">
+                                {Number(p.value).toFixed(1)} {p.unit}
+                              </span>
+                              <span className="rounded-full border border-border-subtle bg-accent-light px-2 py-0.5 text-[10px] font-medium text-text-primary">
+                                {p.stress_flag ? 'Above limit' : 'Normal'}
+                              </span>
+                            </div>
                           </div>
                         ))}
                       </div>

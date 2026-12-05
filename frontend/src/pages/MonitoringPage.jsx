@@ -15,7 +15,23 @@ import { SkeletonLoader, StaleDataBanner } from '@/components/common/SkeletonLoa
 import { ErrorState } from '@/components/common/ErrorState'
 import { EmptyState } from '@/components/common/EmptyState'
 import { useMonitoringContext } from '@/hooks/monitoringContext'
+import { riskBadgeClasses, scoreLabel } from '@/lib/riskService'
 import { cn } from '@/utils/cn'
+
+const POLLUTANT_LABELS = {
+  pm25: 'PM2.5',
+  'pm2.5': 'PM2.5',
+  pm10: 'PM10',
+  no2: 'NO₂',
+  co: 'CO',
+  o3: 'O₃',
+  so2: 'SO₂',
+}
+
+function formatPollutantName(name) {
+  if (!name) return '—'
+  return POLLUTANT_LABELS[String(name).toLowerCase()] || name
+}
 
 const BADGE_LABELS = {
   MEASURED: 'Measured',
@@ -98,6 +114,9 @@ export function MonitoringPage() {
 
   const weather = monitoring?.weather || {}
   const airQuality = monitoring?.air_quality || {}
+  const airRisk = monitoring?.risk?.air_pollution_risk || null
+  const aqiScore = airRisk?.overall_score
+  const aqiAvailable = aqiScore != null && Number.isFinite(Number(aqiScore))
   const providerErrors = monitoring?.provider_errors || {}
 
   const conditionCards = [
@@ -115,6 +134,9 @@ export function MonitoringPage() {
     { key: 'pm2.5', label: 'PM2.5', metric: airQuality['pm2.5'], icon: Wind },
     { key: 'pm10', label: 'PM10', metric: airQuality.pm10, icon: Wind },
     { key: 'no2', label: 'NO₂', metric: airQuality.no2, icon: Wind },
+    { key: 'co', label: 'CO', metric: airQuality.co, icon: Wind },
+    { key: 'o3', label: 'O₃', metric: airQuality.o3, icon: Wind },
+    { key: 'so2', label: 'SO₂', metric: airQuality.so2, icon: Wind },
   ]
 
   return (
@@ -163,6 +185,44 @@ export function MonitoringPage() {
               )}
             </div>
           )}
+
+          <Card padded borderGradient>
+            <CardContent className="flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-semibold text-text-primary uppercase tracking-wider">
+                    AQI (Air Quality Risk Index)
+                  </h3>
+                  <span className="inline-flex items-center rounded-full border border-border-subtle bg-accent-light px-2.5 py-0.5 text-[11px] font-semibold text-text-primary">
+                    Modelled
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-baseline gap-2.5">
+                  <span className="text-3xl font-bold text-text-primary">
+                    {aqiAvailable ? Number(aqiScore).toFixed(1) : 'Not available'}
+                  </span>
+                  {aqiAvailable && (
+                    <>
+                      <span className="text-xs text-text-secondary">/ 100</span>
+                      <span
+                        className={cn(
+                          'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold',
+                          riskBadgeClasses(aqiScore)
+                        )}
+                      >
+                        {scoreLabel(aqiScore)}
+                      </span>
+                    </>
+                  )}
+                </div>
+                <p className="text-xs text-text-secondary">
+                  {aqiAvailable
+                    ? `Main contributor: ${formatPollutantName(airRisk?.highest_contributor)} · Calculated from PM2.5, PM10, NO₂, CO, O₃, and SO₂ thresholds.`
+                    : 'Insufficient air quality observations to calculate AQI score.'}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {conditionCards.map((item) => (

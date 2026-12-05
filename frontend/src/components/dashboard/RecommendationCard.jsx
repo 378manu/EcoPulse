@@ -50,28 +50,6 @@ export function RecommendationCard({ recommendation, className }) {
         </div>
 
         <p className="text-xs text-text-secondary leading-relaxed">{bodyText}</p>
-
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-text-secondary">
-          <span className="font-semibold text-text-primary uppercase tracking-wider">
-            {recommendation.category}
-          </span>
-          {recommendation.rule_id && (
-            <span className="font-mono rounded border border-border-muted bg-background px-1.5 py-0.5 text-text-primary">
-              Rule: {recommendation.rule_id}
-            </span>
-          )}
-          {recommendation.adjustment_label && (
-            <span className="rounded border border-border-subtle bg-accent-light px-2 py-0.5 text-text-primary font-medium">
-              {recommendation.adjustment_label}
-            </span>
-          )}
-        </div>
-
-        {recommendation.threshold_triggered && (
-          <p className="text-[11px] text-text-secondary">
-            Trigger: <span className="text-text-primary font-medium">{recommendation.threshold_triggered}</span>
-          </p>
-        )}
       </div>
     </article>
   )

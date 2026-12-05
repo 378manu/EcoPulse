@@ -336,10 +336,7 @@ export function ProfilePage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border-subtle">
-                <span className="text-[11px] text-text-secondary">
-                  Profile UUID: <code className="font-mono text-text-primary">{profile.id}</code>
-                </span>
+              <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-border-subtle">
                 <button
                   type="button"
                   onClick={() => navigate('/recommendations')}

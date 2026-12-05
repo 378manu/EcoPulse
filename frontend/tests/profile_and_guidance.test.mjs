@@ -252,7 +252,7 @@ try {
   )
   console.log('PASS For you section and footer notice render when profile exists')
 
-  // 5. Personal card shows Adjusted label + rule ID, and failed personal call throws clean error for UI fallback
+  // 5. Personal card shows clean guidance without internal rule metadata, and failed personal call throws clean error
   const personalCardHtml = renderToStaticMarkup(
     React.createElement(RecommendationCard, {
       recommendation: {
@@ -265,13 +265,15 @@ try {
       },
     })
   )
-  assert.ok(personalCardHtml.includes('Adjusted from general guidance'))
-  assert.ok(personalCardHtml.includes('Rule: R_ELEVATED_PM25'))
+  assert.ok(personalCardHtml.includes('Reduce prolonged outdoor exertion'))
+  assert.ok(personalCardHtml.includes('If you walk or cycle, consider a quieter route or a later time.'))
+  assert.ok(!personalCardHtml.includes('Adjusted from general guidance'))
+  assert.ok(!personalCardHtml.includes('Rule: R_ELEVATED_PM25'))
   await assert.rejects(
     () => evaluatePersonalRecommendations({ metrics: {}, profile_id: '11111111-1111-4111-8111-111111111111' }),
     /Server error/
   )
-  console.log('PASS Personal card shows Adjusted label + rule ID and personal API errors reject cleanly')
+  console.log('PASS Personal card hides internal rule metadata and personal API errors reject cleanly')
 } finally {
   await vite.close()
 }
