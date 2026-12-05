@@ -13,6 +13,7 @@ import {
   Scale,
   MessageSquareText,
   CheckCircle2,
+  Loader2,
 } from 'lucide-react'
 import { SectionTitle } from '@/components/common/SectionTitle'
 import { Card, CardContent } from '@/components/common/Card'
@@ -146,15 +147,22 @@ export function HomePage({ areaCheckServices } = {}) {
             precautions together in one calm view.
           </p>
 
-          <div className="space-y-2 pt-1">
+          <div className="space-y-2.5 pt-2">
             <button
               type="button"
               onClick={areaCheck.checkMyAreaNow}
               disabled={areaCheck.isLoading}
-              className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto rounded-xl bg-accent-green px-6 py-3 text-base font-semibold text-on-accent hover:opacity-90 transition-opacity disabled:opacity-70 cursor-pointer shadow-card"
+              className="group inline-flex items-center justify-center gap-3 min-h-[58px] sm:min-h-[60px] w-full sm:w-auto rounded-2xl border border-text-primary/20 bg-accent-green px-7 sm:px-8 py-3.5 text-lg font-bold tracking-tight text-on-accent shadow-panel hover:shadow-elevated hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-70 disabled:hover:translate-y-0 cursor-pointer"
             >
-              <MapPin className="w-5 h-5 shrink-0" />
-              Check my area now
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background/25 shrink-0">
+                {areaCheck.isLoading ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                  <MapPin className="w-5 h-5" />
+                )}
+              </span>
+              <span>Check my area now</span>
+              <ArrowRight className="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
             <p className="text-sm text-text-secondary">
               Takes a few seconds. Uses your location if you allow it.
