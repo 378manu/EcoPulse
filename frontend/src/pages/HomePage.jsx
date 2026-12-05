@@ -152,17 +152,23 @@ export function HomePage({ areaCheckServices } = {}) {
               type="button"
               onClick={areaCheck.checkMyAreaNow}
               disabled={areaCheck.isLoading}
-              className="group inline-flex items-center justify-center gap-3 min-h-[58px] sm:min-h-[60px] w-full sm:w-auto rounded-2xl border border-text-primary/20 bg-accent-green px-7 sm:px-8 py-3.5 text-lg font-bold tracking-tight text-on-accent shadow-panel hover:shadow-elevated hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-70 disabled:hover:translate-y-0 cursor-pointer"
+              className="group inline-flex items-center justify-center gap-3.5 min-h-[60px] sm:min-h-[64px] w-full sm:w-auto rounded-2xl border-2 border-accent-light/70 bg-accent-green px-7 sm:px-8 py-3.5 text-lg font-bold tracking-tight text-on-accent shadow-panel hover:shadow-elevated hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-70 disabled:hover:translate-y-0 cursor-pointer"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-background/25 shrink-0">
+              <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-background text-text-primary ring-4 ring-accent-light/50 shadow-card transition-transform duration-200 group-hover:scale-110 shrink-0">
+                {!areaCheck.isLoading && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-full bg-accent-light/60 animate-ping opacity-40"
+                  />
+                )}
                 {areaCheck.isLoading ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="relative w-5 h-5 animate-spin" />
                 ) : (
-                  <MapPin className="w-5 h-5" />
+                  <MapPin className="relative w-5 h-5 stroke-[2.4]" />
                 )}
               </span>
               <span>Check my area now</span>
-              <ArrowRight className="w-5 h-5 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight className="w-5 h-5 stroke-[2.2] shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
             </button>
             <p className="text-sm text-text-secondary">
               Takes a few seconds. Uses your location if you allow it.
