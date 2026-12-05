@@ -34,7 +34,7 @@ export function CSIPage() {
     <div className="space-y-6">
       <SectionTitle
         title="Combined Stress Index (CSI — Prototype)"
-        subtitle="Feature 4 · Backend-calculated prototype index (CSI = 0.5 × Air Risk + 0.5 × Heat Risk)"
+        subtitle="Prototype index combining air risk and heat risk (50% each)"
       />
 
       <LocationBar h3Index={monitoring?.h3_index} loading={loading} onRefresh={refresh} />

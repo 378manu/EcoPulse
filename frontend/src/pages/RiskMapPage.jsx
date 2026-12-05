@@ -12,8 +12,8 @@ export function RiskMapPage() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Neighbourhood Environmental Risk Map (H3)"
-        subtitle="Feature 3 · Resolution 7 H3 hexagons · Click any cell for values, sources, timestamps, and missing reasons"
+        title="Neighbourhood Environmental Risk Map"
+        subtitle="Click any zone for air, heat, and stress risk details"
       />
 
       <LocationBar h3Index={monitoring?.h3_index} loading={loading} onRefresh={refresh} />

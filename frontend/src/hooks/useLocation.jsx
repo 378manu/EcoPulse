@@ -31,7 +31,7 @@ export function LocationProvider({ children }) {
     setCustomLocation({
       id: 'custom',
       name: label,
-      district: `${parsedLat.toFixed(4)}, ${parsedLng.toFixed(4)}`,
+      district: 'Approximate area',
       lat: parsedLat,
       lng: parsedLng,
       source: 'manual',
@@ -54,8 +54,8 @@ export function LocationProvider({ children }) {
         const lng = Number(pos.coords.longitude.toFixed(5))
         setCustomLocation({
           id: 'geolocation',
-          name: 'My Location',
-          district: `${lat.toFixed(4)}, ${lng.toFixed(4)}`,
+          name: 'My Approximate Location',
+          district: 'Detected area',
           lat,
           lng,
           source: 'geolocation',

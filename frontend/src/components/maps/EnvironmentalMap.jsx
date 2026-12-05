@@ -143,10 +143,8 @@ function CellDetailPanel({ cell, onClose }) {
             <span className="font-mono text-text-primary break-all">{cell.h3_index}</span>
             <span>Resolution</span>
             <span className="text-text-primary">{cell.resolution}</span>
-            <span>Centre</span>
-            <span className="text-text-primary">
-              {cell.centre_lat?.toFixed(5)}, {cell.centre_lng?.toFixed(5)}
-            </span>
+            <span>Approx. area</span>
+            <span className="text-text-primary">Neighbourhood zone (~5 km²)</span>
             <span>Observations</span>
             <span className="text-text-primary">{quality.total_observations ?? 0}</span>
             <span>Parameters</span>

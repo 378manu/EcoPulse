@@ -121,7 +121,7 @@ export function MonitoringPage() {
     <div className="space-y-6">
       <SectionTitle
         title="Location-Based Environmental Monitoring"
-        subtitle="Feature 1 · Current weather and Open-Meteo CAMS model-based air quality"
+        subtitle="Current weather and Open-Meteo air quality readings"
       />
 
       <LocationBar h3Index={monitoring?.h3_index} loading={loading} onRefresh={refresh} />

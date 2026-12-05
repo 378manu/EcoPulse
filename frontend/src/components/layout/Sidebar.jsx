@@ -10,6 +10,7 @@ import {
   User,
   Menu,
   X,
+  Leaf,
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
 
@@ -82,14 +83,14 @@ export function Sidebar({ open = true, onClose }) {
           inert={isMobile && !mobileOpen}
         >
           <div className="flex items-center gap-2.5 px-5 py-5 border-b border-border-subtle">
-            <div className="w-8 h-8 rounded-lg border border-accent-green bg-accent-green flex items-center justify-center text-text-primary font-bold text-xs tracking-tighter uppercase">
-              EP
+            <div className="w-9 h-9 rounded-lg border border-accent-green bg-accent-green flex items-center justify-center text-text-primary">
+              <Leaf className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
-              <div className="text-xs font-bold text-text-primary tracking-tighter uppercase leading-none">
-                EcoPulse 2.0
+              <div className="text-sm font-bold text-text-primary tracking-tight leading-none">
+                EcoPulse
               </div>
-              <div className="text-[10px] text-text-secondary leading-none mt-0.5">
+              <div className="text-[11px] text-text-secondary leading-none mt-1">
                 Environmental Intelligence
               </div>
             </div>
@@ -126,7 +127,7 @@ export function Sidebar({ open = true, onClose }) {
           <div className="px-4 py-4 border-t border-border-subtle">
             <div className="flex items-center gap-3 text-xs">
               <div className="w-2 h-2 rounded-full bg-accent-green animate-pulse" />
-              <span className="text-text-secondary">7 active features</span>
+              <span className="text-text-secondary">Neighbourhood monitoring</span>
             </div>
           </div>
         </aside>

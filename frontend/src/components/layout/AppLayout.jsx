@@ -9,38 +9,38 @@ import { ProfileProvider } from '@/hooks/useProfile'
 const PAGE_TITLES = {
   '/': {
     title: 'Home',
-    subtitle: 'Overview of EcoPulse 2.0 environmental intelligence features',
+    subtitle: 'Overview of EcoPulse environmental intelligence',
   },
   '/monitoring': {
     title: 'Location Monitoring',
-    subtitle: 'Feature 1 · Live weather & model-based air quality with provenance',
+    subtitle: 'Live weather and model-based air quality with sources',
   },
   '/recommendations': {
     title: 'Smart Recommendations',
-    subtitle: 'Feature 7 · Coordinated rule-based environmental guidance',
+    subtitle: 'Rule-based environmental guidance for your area',
   },
   '/risk-map': {
     title: 'Neighbourhood H3 Risk Map',
-    subtitle: 'Feature 3 · Resolution 7 H3 hexagons with readiness & missing reasons',
+    subtitle: 'Neighbourhood risk zones with readiness and data details',
   },
   '/csi': {
     title: 'Combined Stress Index (CSI)',
-    subtitle: 'Feature 4 · Prototype backend index combining air & heat risk',
+    subtitle: 'Prototype index combining air and heat risk',
   },
   '/explanation': {
     title: 'AI Risk Explanation',
-    subtitle: 'Feature 5 · Plain-language explanation validated against backend data',
+    subtitle: 'Short plain-language summary of current conditions',
   },
   '/profile': {
     title: 'Personal Environmental Profile',
-    subtitle: 'Feature 2 · Optional preferences & consent-guarded personal settings',
+    subtitle: 'Optional activity and consent-guarded preferences',
   },
 }
 
 export function AppLayout() {
   const { pathname } = useLocation()
   const meta = PAGE_TITLES[pathname] || {
-    title: 'EcoPulse 2.0',
+    title: 'EcoPulse',
     subtitle: 'Environmental intelligence at neighbourhood level',
   }
 
@@ -58,7 +58,7 @@ export function AppLayout() {
               <footer className="border-t border-border-subtle bg-surface px-4 py-4 lg:px-6">
                 <div className="mx-auto max-w-7xl flex items-center gap-2 text-xs text-text-secondary">
                   <ShieldAlert className="w-4 h-4 shrink-0 text-text-primary" />
-                  <span>EcoPulse 2.0 is not a medical tool. General environmental guidance only.</span>
+                  <span>EcoPulse is not a medical tool. General environmental guidance only.</span>
                 </div>
               </footer>
             </div>

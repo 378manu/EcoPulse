@@ -53,7 +53,7 @@ export function ExplanationPage() {
     <div className="space-y-6">
       <SectionTitle
         title="AI Environmental Risk Explanation"
-        subtitle="Feature 5 · Plain-language explanation strictly validated against backend values"
+        subtitle="Short plain-language summary of current environmental conditions"
       />
 
       <LocationBar h3Index={monitoring?.h3_index} loading={monitoringLoading} onRefresh={refresh} />
@@ -81,12 +81,12 @@ export function ExplanationPage() {
         <Card padded borderGradient>
           <CardHeader className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <CardTitle className="flex items-center gap-2">
+              <CardTitle className="flex items-center gap-2 text-base">
                 <Sparkles className="w-4 h-4 text-accent-green" />
                 Plain-Language Explanation
               </CardTitle>
               <p className="text-xs text-text-secondary">
-                Generated from EcoPulse data using only backend-verified numbers.
+                Brief summary of current air and heat conditions.
               </p>
             </div>
             <button
@@ -117,13 +117,13 @@ export function ExplanationPage() {
                   <div className="flex items-center justify-between gap-2 text-[11px] text-text-primary">
                     <span className="inline-flex items-center gap-1.5 font-semibold">
                       <CheckCircle2 className="w-3.5 h-3.5 text-accent-green" />
-                      Generated from EcoPulse data
+                      Summary
                     </span>
                     <span className="font-mono text-text-secondary">{explainResult.model}</span>
                   </div>
                   <p className="text-sm text-text-primary leading-relaxed whitespace-pre-line">
                     {explainResult.explanation
-                      .replace(/\s*This explanation is generated from EcoPulse data\. It is not medical advice\.\s*$/, '')
+                      .replace(/\s*This explanation is generated from EcoPulse data\. It is not medical advice\.\s*/gi, '')
                       .trim()}
                   </p>
                 </div>
@@ -144,14 +144,14 @@ export function ExplanationPage() {
               <EmptyState
                 icon={Sparkles}
                 title="Ready to explain current conditions"
-                description='Click "Explain Current Conditions" to request a validated summary from the backend.'
+                description='Click "Explain Current Conditions" for a short summary.'
               />
             )}
 
             {/* Structured backend values always shown alongside */}
             <div className="rounded-lg border border-border-subtle bg-background p-4 space-y-2">
               <p className="text-xs font-semibold text-text-primary">
-                Structured Backend Values ({monitoring.h3_index})
+                Current Readings Summary
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
@@ -182,10 +182,6 @@ export function ExplanationPage() {
                 </div>
               </div>
             </div>
-
-            <p className="text-[11px] text-text-secondary italic border-t border-border-subtle pt-3">
-              This explanation is generated from EcoPulse data. It is not medical advice.
-            </p>
           </CardContent>
         </Card>
       )}

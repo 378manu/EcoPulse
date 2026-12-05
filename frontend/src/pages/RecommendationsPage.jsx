@@ -154,25 +154,25 @@ export function RecommendationsPage() {
       )}
     </Card>
   ) : (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
-        <span>
-          Rule set version:{' '}
-          <code className="font-mono font-medium text-text-primary">{evalData.config_version}</code>
-        </span>
-        <span>{evalData.disclaimer}</span>
-      </div>
-
+    <div className={showPersonalSection ? 'flex-1 flex flex-col justify-between gap-4' : 'space-y-4'}>
       <div
         className={
           showPersonalSection
-            ? 'grid gap-4 sm:grid-cols-2'
+            ? 'grid gap-4'
             : 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'
         }
       >
         {recommendations.map((rec) => (
           <RecommendationCard key={rec.rule_id} recommendation={rec} />
         ))}
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle text-xs text-text-secondary leading-relaxed">
+        <span>{evalData.disclaimer || 'Rule-based informational recommendations only. Not medical advice.'}</span>
+        <span>
+          Rule set:{' '}
+          <code className="font-mono font-medium text-text-primary">{evalData.config_version}</code>
+        </span>
       </div>
     </div>
   )
@@ -181,7 +181,7 @@ export function RecommendationsPage() {
     <div className="space-y-6">
       <SectionTitle
         title="General precautions"
-        subtitle="Feature 7 · Fixed rule-based precautions derived strictly from current environmental data"
+        subtitle="Rule-based precautions derived from current environmental conditions"
         action={
           <button
             type="button"
@@ -200,44 +200,60 @@ export function RecommendationsPage() {
       {isStale && <StaleDataBanner timestamp={monitoring?.retrieved_at} />}
 
       {showPersonalSection ? (
-        <div className="grid gap-6 lg:grid-cols-12 items-start">
-          <div className="lg:col-span-7">{generalContent}</div>
+        <div className="grid gap-6 lg:grid-cols-2 items-stretch">
+          <section
+            aria-labelledby="general-heading"
+            className="flex flex-col space-y-4 rounded-xl border border-border-subtle bg-surface p-5 shadow-card h-full"
+          >
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-border-subtle min-h-[2.75rem]">
+              <h2 id="general-heading" className="text-lg font-semibold text-text-primary flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-accent-green shrink-0" />
+                General precautions
+              </h2>
+              <span className="text-[11px] font-medium text-text-secondary">Standard rules</span>
+            </div>
+
+            {generalContent}
+          </section>
 
           <section
             aria-labelledby="for-you-heading"
-            className="lg:col-span-5 space-y-4 rounded-xl border border-border-subtle bg-surface p-5 shadow-card"
+            className="flex flex-col justify-between space-y-4 rounded-xl border border-border-subtle bg-surface p-5 shadow-card h-full"
           >
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-accent-green" />
-              <h2 id="for-you-heading" className="text-base font-semibold text-text-primary">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-border-subtle min-h-[2.75rem]">
+              <h2 id="for-you-heading" className="text-lg font-semibold text-text-primary flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-accent-green shrink-0" />
                 For you
               </h2>
+              <span className="text-[11px] font-medium text-text-secondary">Tailored guidance</span>
             </div>
 
-            {personalLoading ? (
-              <SkeletonLoader rows={2} />
-            ) : personalError ? (
-              <p className="text-xs font-medium text-text-primary rounded-lg border border-risk-moderate bg-risk-moderate-tint px-3 py-2">
-                Personal guidance unavailable.
-              </p>
-            ) : personalData?.recommendations?.length > 0 ? (
-              <div className="grid gap-4">
-                {personalData.recommendations.map((item) => (
-                  <RecommendationCard
-                    key={`personal-${item.rule_id}`}
-                    recommendation={{
-                      ...item,
-                      adjustment_label: item.adjustment_label || 'Adjusted from general guidance',
-                    }}
-                  />
-                ))}
-              </div>
-            ) : null}
+            <div className="flex-1">
+              {personalLoading ? (
+                <SkeletonLoader rows={2} />
+              ) : personalError ? (
+                <p className="text-xs font-medium text-text-primary rounded-lg border border-risk-moderate bg-risk-moderate-tint px-3 py-2">
+                  Personal guidance unavailable.
+                </p>
+              ) : personalData?.recommendations?.length > 0 ? (
+                <div className="grid gap-4">
+                  {personalData.recommendations.map((item) => (
+                    <RecommendationCard
+                      key={`personal-${item.rule_id}`}
+                      recommendation={{
+                        ...item,
+                        adjustment_label: item.adjustment_label || 'Adjusted from general guidance',
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : null}
+            </div>
 
-            <p className="text-xs text-text-secondary">
+            <div className="pt-3 border-t border-border-subtle text-xs text-text-secondary leading-relaxed">
               General guidance based on environmental conditions and your optional preferences. Not
               medical advice.
-            </p>
+            </div>
           </section>
         </div>
       ) : (

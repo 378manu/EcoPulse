@@ -22,31 +22,31 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: '01',
     title: 'Observe',
-    description: 'Gather weather and air quality telemetry tied to your neighbourhood coordinates.',
+    description: 'Local weather and air quality for your area.',
     icon: Eye,
   },
   {
     step: '02',
     title: 'Detect',
-    description: 'Spot elevated pollutants, heat stress flags, and incomplete sensor cells.',
+    description: 'Flag elevated pollutants and heat stress.',
     icon: Radar,
   },
   {
     step: '03',
     title: 'Assess',
-    description: 'Combine air pollution and heat stress into clear, non-medical prototype indices.',
+    description: 'Combine air and heat into simple risk levels.',
     icon: Scale,
   },
   {
     step: '04',
     title: 'Explain',
-    description: 'Translate current backend measurements into plain-language environmental context.',
+    description: 'Short plain-language summary of conditions.',
     icon: MessageSquareText,
   },
   {
     step: '05',
     title: 'Act',
-    description: 'Follow practical outdoor precautions matched to your activity and saved preferences.',
+    description: 'Practical precautions for outdoor routines.',
     icon: CheckCircle2,
   },
 ]
@@ -54,50 +54,38 @@ const HOW_IT_WORKS_STEPS = [
 const FEATURE_CARDS = [
   {
     to: '/monitoring',
-    feature: 'Feature 1',
     title: 'Location Monitoring',
-    description:
-      'View current weather and model-based air quality readings for your location with source, timestamp, and measurement type badges.',
+    description: 'Live weather and air quality with source badges.',
     icon: Activity,
   },
   {
     to: '/risk-map',
-    feature: 'Feature 3',
-    title: 'Neighbourhood H3 Risk Map',
-    description:
-      'Explore H3 resolution 7 hexagons on a Leaflet map with Air Risk, Heat Risk, and CSI layers plus cell readiness details.',
+    title: 'Neighbourhood Risk Map',
+    description: 'Map of local air, heat, and stress risk zones.',
     icon: Map,
   },
   {
     to: '/csi',
-    feature: 'Feature 4',
     title: 'Combined Stress Index (CSI)',
-    description:
-      'Inspect the backend-calculated prototype CSI score, Air/Heat breakdown, methodology version, and missing input notices.',
+    description: 'Prototype score combining air and heat risk.',
     icon: Gauge,
   },
   {
     to: '/explanation',
-    feature: 'Feature 5',
     title: 'AI Risk Explanation',
-    description:
-      'Request a validated plain-language explanation of current backend readings, or view structured values if AI is unavailable.',
+    description: 'Short plain-language overview of current readings.',
     icon: Sparkles,
   },
   {
     to: '/recommendations',
-    feature: 'Feature 7',
     title: 'Smart Recommendations',
-    description:
-      'See one coordinated list of deterministic rule-based actions with the exact rule ID and threshold that triggered each card.',
+    description: 'Rule-based precautions for outdoor conditions.',
     icon: ShieldCheck,
   },
   {
     to: '/profile',
-    feature: 'Feature 2',
     title: 'Personal Environmental Profile',
-    description:
-      'Optionally save your outdoor activity level, travel mode, and consent-guarded preferences to tailor general guidance.',
+    description: 'Optional activity preferences for tailored guidance.',
     icon: User,
   },
 ]
@@ -112,18 +100,18 @@ export function HomePage() {
           <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-accent-light px-3 py-1 text-xs font-medium text-text-primary">
             <MapPin className="w-3.5 h-3.5 shrink-0" />
             <span>
-              Active location: <strong>{location.name}</strong> ({location.lat.toFixed(4)},{' '}
-              {location.lng.toFixed(4)})
+              Approx. location: <strong>{location.name}</strong>
+              {location.district ? ` · ${location.district}` : ''}
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-text-primary">
             Understand your neighbourhood&apos;s environment
           </h1>
 
           <p className="text-sm text-text-secondary leading-relaxed max-w-2xl">
-            EcoPulse 2.0 brings together hyper-local weather observations, modelled air quality,
-            neighbourhood H3 risk cells, and calm everyday precautions in one clear view.
+            EcoPulse brings local weather, air quality, neighbourhood risk zones, and everyday
+            precautions together in one calm view.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -146,8 +134,8 @@ export function HomePage() {
 
       <section className="space-y-4">
         <SectionTitle
-          title="Explore EcoPulse 2.0 Features"
-          subtitle="Select a feature page below or from the navigation menu to inspect live location conditions."
+          title="Explore EcoPulse"
+          subtitle="Select a page below or from the menu to inspect local conditions."
         />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -158,17 +146,14 @@ export function HomePage() {
                 <Card padded hover borderGradient className="h-full">
                   <CardContent className="flex flex-col justify-between h-full gap-4">
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="rounded-full border border-border-subtle bg-accent-light px-2.5 py-0.5 text-[11px] font-semibold text-text-primary uppercase tracking-wider">
-                          {item.feature}
-                        </span>
-                        <div className="flex items-center justify-center w-9 h-9 rounded-lg border border-border-subtle bg-accent-light/40 text-text-primary">
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center justify-center w-9 h-9 rounded-lg border border-border-subtle bg-accent-light/50 text-text-primary shrink-0">
                           <Icon className="w-4 h-4" />
                         </div>
+                        <h3 className="text-base font-semibold text-text-primary">
+                          {item.title}
+                        </h3>
                       </div>
-                      <h3 className="text-sm font-semibold text-text-primary">
-                        {item.title}
-                      </h3>
                       <p className="text-xs text-text-secondary leading-relaxed">{item.description}</p>
                     </div>
                     <div className="flex items-center gap-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold text-text-primary">
@@ -186,7 +171,7 @@ export function HomePage() {
       <section className="space-y-4">
         <SectionTitle
           title="How it works"
-          subtitle="Five transparent steps from local measurements to clear everyday guidance."
+          subtitle="Five steps from local observations to clear everyday actions."
         />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -194,14 +179,14 @@ export function HomePage() {
             const Icon = step.icon
             return (
               <Card key={step.title} padded className="h-full">
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="rounded-full bg-accent-light px-2.5 py-0.5 text-[11px] font-semibold text-text-primary">
                       {step.step}
                     </span>
                     <Icon className="w-4 h-4 text-accent-green" />
                   </div>
-                  <h3 className="text-sm font-semibold text-text-primary">{step.title}</h3>
+                  <h3 className="text-base font-semibold text-text-primary">{step.title}</h3>
                   <p className="text-xs text-text-secondary leading-relaxed">{step.description}</p>
                 </CardContent>
               </Card>
