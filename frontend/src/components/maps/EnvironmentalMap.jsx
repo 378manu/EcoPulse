@@ -14,6 +14,7 @@ import {
   scoreLabel,
 } from '@/lib/riskService'
 import { SkeletonLoader } from '@/components/common/SkeletonLoader'
+import { SnapshotBadge } from '@/components/common/SnapshotNotice'
 
 const HATCH_PATTERN_ID = 'ecopulse-insufficient-hatch'
 
@@ -45,7 +46,7 @@ function readinessBadge(status) {
   }
 }
 
-function CellDetailPanel({ cell, onClose }) {
+function CellDetailPanel({ cell, onClose, snapshotMode = false, snapshotCollectedAt = null }) {
   if (!cell) return null
 
   const air = cell.air_pollution_risk
@@ -60,6 +61,8 @@ function CellDetailPanel({ cell, onClose }) {
   const heatScore = heat?.overall_score
   const csiScore = csi?.csi
   const readiness = readinessBadge(cell.readiness_status)
+  const hasCellSnapshot = Boolean(quality?.has_data)
+  const effectiveCollectedAt = snapshotCollectedAt || cell.newest_ts
 
   return (
     <div className="fixed right-0 top-0 bottom-0 z-50 w-full md:w-96 lg:w-[420px] flex flex-col bg-surface border-l border-border-subtle shadow-elevated">
@@ -91,6 +94,14 @@ function CellDetailPanel({ cell, onClose }) {
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {snapshotMode && (
+          <SnapshotBadge
+            collectedAt={effectiveCollectedAt}
+            hasSnapshot={hasCellSnapshot}
+            isSnapshotMode={true}
+            className="w-full justify-start"
+          />
+        )}
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="rounded-lg border border-border-subtle bg-background p-3">
             <p className="text-[10px] text-text-secondary uppercase tracking-wide">Air Risk</p>
@@ -406,6 +417,8 @@ export function EnvironmentalMap({
   longitude = null,
   kRing = 1,
   hoursBack = 24,
+  snapshotMode = false,
+  snapshotCollectedAt = null,
   cells: cellsProp,
   selectedCells = [],
   onCellSelect = null,
@@ -423,7 +436,7 @@ export function EnvironmentalMap({
 
   const activeKey = Array.isArray(cellsProp)
     ? null
-    : `${latitude ?? 'all'},${longitude ?? 'all'},${kRing},${hoursBack}#${reloadTick}`
+    : `${latitude ?? 'all'},${longitude ?? 'all'},${kRing},${hoursBack},${snapshotMode}#${reloadTick}`
   const loading = !Array.isArray(cellsProp) && fetchState.key !== activeKey
   const loadError = fetchState.key === activeKey ? fetchState.error : null
 
@@ -436,6 +449,7 @@ export function EnvironmentalMap({
       longitude,
       kRing,
       hoursBack,
+      snapshot: snapshotMode,
       signal: controller.signal,
     })
       .then((res) => {
@@ -451,14 +465,14 @@ export function EnvironmentalMap({
           error: err?.response?.data?.detail || err?.message || 'Unable to load H3 risk map.',
         })
       })
-    fetchHotspots().then((hs) => {
+    fetchHotspots({ snapshot: snapshotMode }).then((hs) => {
       if (active && hs.ok) setHotspots(hs.hotspots || [])
     })
     return () => {
       active = false
       controller.abort()
     }
-  }, [activeKey, cellsProp, latitude, longitude, kRing, hoursBack])
+  }, [activeKey, cellsProp, latitude, longitude, kRing, hoursBack, snapshotMode])
 
   const features = useMemo(() => {
     if (Array.isArray(cellsProp)) {
@@ -719,7 +733,12 @@ export function EnvironmentalMap({
       <Legend riskMetric={riskMetric} />
 
       {selectedCell && (
-        <CellDetailPanel cell={selectedCell} onClose={() => setSelectedCell(null)} />
+        <CellDetailPanel
+          cell={selectedCell}
+          snapshotMode={snapshotMode}
+          snapshotCollectedAt={snapshotCollectedAt}
+          onClose={() => setSelectedCell(null)}
+        />
       )}
     </div>
   )

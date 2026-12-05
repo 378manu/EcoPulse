@@ -3,9 +3,11 @@ import { SectionTitle } from '@/components/common/SectionTitle'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/common/Card'
 import { LocationBar } from '@/components/common/LocationBar'
 import { SkeletonLoader, StaleDataBanner } from '@/components/common/SkeletonLoader'
+import { SnapshotBanner, SnapshotBadge } from '@/components/common/SnapshotNotice'
 import { ErrorState } from '@/components/common/ErrorState'
 import { EmptyState } from '@/components/common/EmptyState'
 import { CompoundStressCard } from '@/components/dashboard/CompoundStressCard'
+import { useLocationContext } from '@/hooks/locationContext'
 import { useMonitoringContext } from '@/hooks/monitoringContext'
 import { riskBadgeClasses, scoreLabel } from '@/lib/riskService'
 import { cn } from '@/utils/cn'
@@ -30,7 +32,11 @@ function formatParamLabel(name) {
 }
 
 export function CSIPage() {
+  const { dataSourceMode = 'live' } = useLocationContext()
   const { monitoring, loading, error, isStale, refresh } = useMonitoringContext()
+  const isSnapshot = dataSourceMode === 'snapshot'
+  const hasSnapshot = monitoring ? monitoring.has_snapshot !== false : true
+  const snapshotCollectedAt = monitoring?.snapshot_collected_at || monitoring?.retrieved_at || null
 
   const airRisk = monitoring?.risk?.air_pollution_risk || null
   const heatRisk = monitoring?.risk?.heat_stress_risk || null
@@ -58,7 +64,9 @@ export function CSIPage() {
 
       <LocationBar h3Index={monitoring?.h3_index} loading={loading} onRefresh={refresh} />
 
-      {isStale && <StaleDataBanner timestamp={monitoring?.retrieved_at} />}
+      <SnapshotBanner monitoring={monitoring} isSnapshotMode={isSnapshot} />
+
+      {!isSnapshot && isStale && <StaleDataBanner timestamp={monitoring?.retrieved_at} />}
 
       {loading ? (
         <SkeletonLoader rows={3} />
@@ -88,7 +96,14 @@ export function CSIPage() {
           )}
 
           <div className="grid gap-6 lg:grid-cols-12">
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 space-y-2">
+              {isSnapshot && (
+                <SnapshotBadge
+                  collectedAt={snapshotCollectedAt}
+                  hasSnapshot={hasSnapshot}
+                  isSnapshotMode={true}
+                />
+              )}
               <CompoundStressCard compoundStress={csi} className="h-full" />
             </div>
 
@@ -111,6 +126,14 @@ export function CSIPage() {
                   <p className="text-xs text-text-secondary">
                     0–100 score · Higher values mean higher air pollution stress
                   </p>
+                  {isSnapshot && (
+                    <SnapshotBadge
+                      collectedAt={snapshotCollectedAt}
+                      hasSnapshot={hasSnapshot}
+                      isSnapshotMode={true}
+                      className="mt-2"
+                    />
+                  )}
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex items-baseline gap-1">
@@ -171,6 +194,14 @@ export function CSIPage() {
                   <p className="text-xs text-text-secondary">
                     0–100 score · Based on heat, humidity, and wind thresholds
                   </p>
+                  {isSnapshot && (
+                    <SnapshotBadge
+                      collectedAt={snapshotCollectedAt}
+                      hasSnapshot={hasSnapshot}
+                      isSnapshotMode={true}
+                      className="mt-2"
+                    />
+                  )}
                 </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="flex items-baseline gap-1">

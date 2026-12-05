@@ -92,6 +92,7 @@ def heat_stress_risk(
 def compound_stress_risk(
     resolution: int = Query(DEFAULT_RESOLUTION, ge=0, le=15),
     hours_back: Optional[int] = Query(24),
+    snapshot: bool = Query(False),
     db: Session = Depends(get_db),
 ):
     """Return per-cell Compound Stress Index (CSI) scores.
@@ -99,7 +100,12 @@ def compound_stress_risk(
     CSI = 0.5 × Air Pollution Risk + 0.5 × Heat Stress Risk.
     Available only when BOTH components are valid; otherwise returns None.
     """
-    cells = build_cell_risk_data(db, resolution=resolution, hours_back=hours_back)
+    cells = build_cell_risk_data(
+        db,
+        resolution=resolution,
+        hours_back=hours_back,
+        snapshot_only=snapshot,
+    )
     result = {}
     for h3_cell, cell_data in cells.items():
         csi = cell_data.get("compound_stress")
@@ -121,6 +127,7 @@ def compound_stress_risk(
 def hotspots(
     resolution: int = Query(DEFAULT_RESOLUTION, ge=0, le=15),
     hours_back: Optional[int] = Query(24),
+    snapshot: bool = Query(False),
     min_observations: int = Query(5, ge=1),
     max_age_hours: float = Query(48.0, ge=0.1),
     pollution_threshold: float = Query(50.0, ge=0),
@@ -142,14 +149,19 @@ def hotspots(
     Cells with insufficient or stale data are excluded with a reason.
     Missing data is never replaced with zero.
     """
-    cells = build_cell_risk_data(db, resolution=resolution, hours_back=hours_back)
+    cells = build_cell_risk_data(
+        db,
+        resolution=resolution,
+        hours_back=hours_back,
+        snapshot_only=snapshot,
+    )
     hotspots_data = detect_hotspots(
         cells,
         pollution_threshold=pollution_threshold,
         heat_threshold=heat_threshold,
         csi_threshold=csi_threshold,
         min_observations=min_observations,
-        max_age_hours=max_age_hours,
+        max_age_hours=100000.0 if snapshot else max_age_hours,
         baseline=None,
     )
     enriched_hotspots = []

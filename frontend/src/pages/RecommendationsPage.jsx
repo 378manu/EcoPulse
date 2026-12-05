@@ -4,9 +4,11 @@ import { SectionTitle } from '@/components/common/SectionTitle'
 import { Card } from '@/components/common/Card'
 import { LocationBar } from '@/components/common/LocationBar'
 import { SkeletonLoader, StaleDataBanner } from '@/components/common/SkeletonLoader'
+import { SnapshotBanner, SnapshotBadge } from '@/components/common/SnapshotNotice'
 import { ErrorState } from '@/components/common/ErrorState'
 import { EmptyState } from '@/components/common/EmptyState'
 import { RecommendationCard } from '@/components/dashboard/RecommendationCard'
+import { useLocationContext } from '@/hooks/locationContext'
 import { useMonitoringContext } from '@/hooks/monitoringContext'
 import { useProfileContext } from '@/hooks/profileContext'
 import {
@@ -15,6 +17,7 @@ import {
 } from '@/lib/monitoringService'
 
 export function RecommendationsPage() {
+  const { dataSourceMode = 'live' } = useLocationContext()
   const {
     monitoring,
     loading: monitoringLoading,
@@ -23,6 +26,9 @@ export function RecommendationsPage() {
     refresh: refreshMonitoring,
   } = useMonitoringContext()
   const { profileId } = useProfileContext()
+  const isSnapshot = dataSourceMode === 'snapshot'
+  const hasSnapshot = monitoring ? monitoring.has_snapshot !== false : true
+  const snapshotCollectedAt = monitoring?.snapshot_collected_at || monitoring?.retrieved_at || null
 
   const [evalState, setEvalState] = useState({ key: null, data: null, error: null })
   const [personalState, setPersonalState] = useState({ key: null, data: null, error: null })
@@ -129,7 +135,23 @@ export function RecommendationsPage() {
         onRetry={() => (monitoringError ? refreshMonitoring() : setRetryTick((t) => t + 1))}
       />
     </Card>
-  ) : !monitoring || !evalData ? (
+  ) : !monitoring ? (
+    <Card padded>
+      <EmptyState
+        icon={AlertCircle}
+        title="Data unavailable."
+        description="Recommendations cannot be evaluated until location conditions are loaded."
+      />
+    </Card>
+  ) : isSnapshot && !hasSnapshot ? (
+    <Card padded>
+      <EmptyState
+        icon={AlertCircle}
+        title="No snapshot for this location"
+        description="Recommendations: Not available (no stored Open-Meteo readings for this location)."
+      />
+    </Card>
+  ) : !evalData ? (
     <Card padded>
       <EmptyState
         icon={AlertCircle}
@@ -169,10 +191,19 @@ export function RecommendationsPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-border-subtle text-xs text-text-secondary leading-relaxed">
         <span>{evalData.disclaimer || 'Rule-based informational recommendations only. Not medical advice.'}</span>
-        <span>
-          Rule set:{' '}
-          <code className="font-mono font-medium text-text-primary">{evalData.config_version}</code>
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {isSnapshot && (
+            <SnapshotBadge
+              collectedAt={snapshotCollectedAt}
+              hasSnapshot={hasSnapshot}
+              isSnapshotMode={true}
+            />
+          )}
+          <span>
+            Rule set:{' '}
+            <code className="font-mono font-medium text-text-primary">{evalData.config_version}</code>
+          </span>
+        </div>
       </div>
     </div>
   )
@@ -197,7 +228,9 @@ export function RecommendationsPage() {
 
       <LocationBar h3Index={monitoring?.h3_index} loading={monitoringLoading} onRefresh={refreshMonitoring} />
 
-      {isStale && <StaleDataBanner timestamp={monitoring?.retrieved_at} />}
+      <SnapshotBanner monitoring={monitoring} isSnapshotMode={isSnapshot} />
+
+      {!isSnapshot && isStale && <StaleDataBanner timestamp={monitoring?.retrieved_at} />}
 
       {showPersonalSection ? (
         <div className="grid gap-6 lg:grid-cols-2 items-stretch">

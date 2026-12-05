@@ -63,6 +63,7 @@ def list_cells(
     latitude: Optional[float] = Query(None, ge=-90.0, le=90.0, description="Optional center latitude for nearby H3 ring"),
     longitude: Optional[float] = Query(None, ge=-180.0, le=180.0, description="Optional center longitude for nearby H3 ring"),
     k_ring: int = Query(1, ge=0, le=3, description="H3 neighbour ring radius when latitude & longitude are supplied"),
+    snapshot: bool = Query(False, description="When true, read only latest stored snapshot batches per location"),
     limit: int = Query(100, ge=1, le=1000),
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
@@ -84,9 +85,15 @@ def list_cells(
             resolution=resolution,
             k_ring=k_ring,
             hours_back=hours_back,
+            snapshot_only=snapshot,
         )
     else:
-        cells = build_cell_risk_data(db, resolution=resolution, hours_back=hours_back)
+        cells = build_cell_risk_data(
+            db,
+            resolution=resolution,
+            hours_back=hours_back,
+            snapshot_only=snapshot,
+        )
 
     total = len(cells)
     items = list(cells.items())[offset : offset + limit]
@@ -115,6 +122,7 @@ def cells_geojson(
     latitude: Optional[float] = Query(None, ge=-90.0, le=90.0, description="Optional center latitude for nearby H3 ring"),
     longitude: Optional[float] = Query(None, ge=-180.0, le=180.0, description="Optional center longitude for nearby H3 ring"),
     k_ring: int = Query(1, ge=0, le=3, description="H3 neighbour ring radius when coordinates are supplied"),
+    snapshot: bool = Query(False, description="When true, read only latest stored snapshot batches per location"),
     limit: int = Query(200, ge=1, le=1000),
     db: Session = Depends(get_db),
 ):
@@ -134,9 +142,15 @@ def cells_geojson(
             resolution=resolution,
             k_ring=k_ring,
             hours_back=hours_back,
+            snapshot_only=snapshot,
         )
     else:
-        cells = build_cell_risk_data(db, resolution=resolution, hours_back=hours_back)
+        cells = build_cell_risk_data(
+            db,
+            resolution=resolution,
+            hours_back=hours_back,
+            snapshot_only=snapshot,
+        )
 
     features = []
     for h3_cell, cell_data in list(cells.items())[:limit]:

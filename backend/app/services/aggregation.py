@@ -120,6 +120,7 @@ def aggregate_observations(
     center_lat: Optional[float] = None,
     center_lng: Optional[float] = None,
     radius_km: Optional[float] = None,
+    snapshot_only: bool = False,
 ) -> Dict[str, Dict[str, CellAggregation]]:
     """Aggregate environmental observations into H3 cells.
 
@@ -137,20 +138,39 @@ def aggregate_observations(
         Only cells with at least one observation are included.
     """
     # Build base query joining observations with locations.
-    stmt = (
-        select(
-            EnvironmentalObservation.parameter_name,
-            EnvironmentalObservation.measured_value,
-            EnvironmentalObservation.unit,
-            EnvironmentalObservation.observation_ts,
-            EnvironmentalObservation.quality_status,
-            EnvironmentalObservation.data_source_id,
-            EnvironmentalObservation.additional_metadata,
-            Location.latitude,
-            Location.longitude,
+    if snapshot_only:
+        stmt = (
+            select(
+                EnvironmentalObservation.parameter_name,
+                EnvironmentalObservation.measured_value,
+                EnvironmentalObservation.unit,
+                EnvironmentalObservation.observation_ts,
+                EnvironmentalObservation.quality_status,
+                EnvironmentalObservation.data_source_id,
+                EnvironmentalObservation.additional_metadata,
+                Location.latitude,
+                Location.longitude,
+                EnvironmentalObservation.collected_at,
+                EnvironmentalObservation.location_id,
+            )
+            .join(Location, EnvironmentalObservation.location_id == Location.id)
+            .where(EnvironmentalObservation.collected_at.is_not(None))
         )
-        .join(Location, EnvironmentalObservation.location_id == Location.id)
-    )
+    else:
+        stmt = (
+            select(
+                EnvironmentalObservation.parameter_name,
+                EnvironmentalObservation.measured_value,
+                EnvironmentalObservation.unit,
+                EnvironmentalObservation.observation_ts,
+                EnvironmentalObservation.quality_status,
+                EnvironmentalObservation.data_source_id,
+                EnvironmentalObservation.additional_metadata,
+                Location.latitude,
+                Location.longitude,
+            )
+            .join(Location, EnvironmentalObservation.location_id == Location.id)
+        )
 
     if location_ids:
         stmt = stmt.where(EnvironmentalObservation.location_id.in_(location_ids))
@@ -164,11 +184,23 @@ def aggregate_observations(
             )
         )
 
-    if hours_back is not None:
+    if not snapshot_only and hours_back is not None:
         cutoff = datetime.utcnow() - timedelta(hours=hours_back)
         stmt = stmt.where(EnvironmentalObservation.observation_ts >= cutoff)
 
     rows = session.execute(stmt).fetchall()
+
+    if snapshot_only and rows:
+        latest_per_loc: Dict[Any, Any] = {}
+        for row in rows:
+            loc_id = row[10]
+            c_at = row[9]
+            if c_at is None:
+                continue
+            prev = latest_per_loc.get(loc_id)
+            if prev is None or c_at > prev:
+                latest_per_loc[loc_id] = c_at
+        rows = [row[:9] for row in rows if row[10] in latest_per_loc and row[9] == latest_per_loc[row[10]]]
 
     # Group by (h3_cell, parameter_name) -> list of observation dicts
     groups: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}

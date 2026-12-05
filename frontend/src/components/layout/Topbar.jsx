@@ -1,45 +1,118 @@
-import { MapPin, Navigation, Sun, Moon } from 'lucide-react'
+import { MapPin, Navigation, Sun, Moon, Database } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { Dropdown, DropdownItem, DropdownSeparator } from '@/components/common/Dropdown'
 import { useLocationContext } from '@/hooks/locationContext'
 import { useTheme } from '@/hooks/useTheme'
 
-function LocationSelector({ location, locations, selectLocation }) {
+function LocationSelector({
+  location,
+  locations,
+  snapshotLocations,
+  dataSourceMode,
+  setDataSourceMode,
+  selectLocation,
+  selectSnapshotLocation,
+}) {
   return (
     <Dropdown
       trigger={
         <div className="flex items-center gap-2 min-h-[44px] sm:min-h-[38px] rounded-lg border border-border-subtle bg-surface px-3 py-1.5 text-xs">
-          <MapPin className="w-3.5 h-3.5 text-text-secondary shrink-0" />
+          {dataSourceMode === 'snapshot' ? (
+            <Database className="w-3.5 h-3.5 text-accent-green shrink-0" />
+          ) : (
+            <MapPin className="w-3.5 h-3.5 text-text-secondary shrink-0" />
+          )}
           <span className="text-text-primary font-medium truncate max-w-[110px] sm:max-w-[160px]">
             {location.name}
           </span>
-          <span className="hidden text-[11px] text-text-secondary sm:inline">{location.district}</span>
+          <span className="hidden text-[11px] text-text-secondary sm:inline">
+            {dataSourceMode === 'snapshot' ? 'Delhi snapshot' : location.district}
+          </span>
         </div>
       }
-      triggerLabel={`Select location, current location: ${location.name}`}
+      triggerLabel={`Select location or data mode, current: ${location.name}`}
       triggerClassName="min-w-0 sm:min-w-[150px]"
-      contentClassName="w-64"
+      contentClassName="w-72 max-h-[75vh] overflow-y-auto"
     >
-      <div className="px-2 py-2">
+      <div className="px-2 py-2 space-y-1">
         <p className="px-3 py-1 text-[10px] font-semibold text-text-secondary uppercase tracking-wider">
-          Preset Locations
+          Data Source
         </p>
+        <DropdownItem
+          onClick={() => setDataSourceMode('live')}
+          className={cn(
+            'justify-between text-sm',
+            dataSourceMode === 'live' ? 'bg-accent-light text-text-primary font-semibold' : ''
+          )}
+        >
+          <span className="flex items-center gap-2 truncate">
+            <MapPin className="w-3.5 h-3.5 shrink-0 text-text-secondary" />
+            Use live data
+          </span>
+          {dataSourceMode === 'live' && <span className="w-2 h-2 rounded-full bg-accent-green shrink-0" />}
+        </DropdownItem>
+        <DropdownItem
+          onClick={() => setDataSourceMode('snapshot')}
+          className={cn(
+            'justify-between text-sm',
+            dataSourceMode === 'snapshot' ? 'bg-accent-light text-text-primary font-semibold' : ''
+          )}
+        >
+          <span className="flex items-center gap-2 truncate">
+            <Database className="w-3.5 h-3.5 shrink-0 text-text-secondary" />
+            Use Delhi snapshot
+          </span>
+          {dataSourceMode === 'snapshot' && <span className="w-2 h-2 rounded-full bg-accent-green shrink-0" />}
+        </DropdownItem>
       </div>
       <DropdownSeparator />
+      <div className="px-2 py-1.5">
+        <p className="px-3 py-1 text-[10px] font-semibold text-text-secondary uppercase tracking-wider">
+          Delhi Snapshot (8 Points)
+        </p>
+      </div>
+      {snapshotLocations.map((loc) => (
+        <DropdownItem
+          key={loc.id}
+          onClick={() => selectSnapshotLocation(loc.id)}
+          className={cn(
+            'justify-between text-sm',
+            dataSourceMode === 'snapshot' && location.id === loc.id
+              ? 'bg-accent-light text-text-primary font-semibold'
+              : ''
+          )}
+        >
+          <span className="flex items-center gap-2 truncate">
+            <Database className="w-3.5 h-3.5 shrink-0 text-text-secondary" />
+            {loc.name}
+          </span>
+          {dataSourceMode === 'snapshot' && location.id === loc.id && (
+            <span className="w-2 h-2 rounded-full bg-accent-green shrink-0" />
+          )}
+        </DropdownItem>
+      ))}
+      <DropdownSeparator />
+      <div className="px-2 py-1.5">
+        <p className="px-3 py-1 text-[10px] font-semibold text-text-secondary uppercase tracking-wider">
+          Preset Locations (Live)
+        </p>
+      </div>
       {locations.map((loc) => (
         <DropdownItem
           key={loc.id}
           onClick={() => selectLocation(loc.id)}
           className={cn(
             'justify-between text-sm',
-            location.id === loc.id ? 'bg-accent-light text-text-primary font-semibold' : ''
+            dataSourceMode === 'live' && location.id === loc.id
+              ? 'bg-accent-light text-text-primary font-semibold'
+              : ''
           )}
         >
           <span className="flex items-center gap-2 truncate">
             <MapPin className="w-3.5 h-3.5 shrink-0 text-text-secondary" />
             {loc.name}
           </span>
-          {location.id === loc.id && (
+          {dataSourceMode === 'live' && location.id === loc.id && (
             <span className="w-2 h-2 rounded-full bg-accent-green shrink-0" />
           )}
         </DropdownItem>
@@ -49,7 +122,17 @@ function LocationSelector({ location, locations, selectLocation }) {
 }
 
 export function Topbar({ title, subtitle }) {
-  const { location, locations, selectLocation, requestGeolocation, geoStatus } = useLocationContext()
+  const {
+    location,
+    locations,
+    snapshotLocations = [],
+    dataSourceMode = 'live',
+    setDataSourceMode = () => {},
+    selectLocation,
+    selectSnapshotLocation = selectLocation,
+    requestGeolocation,
+    geoStatus,
+  } = useLocationContext()
   const { isDark, toggleTheme } = useTheme()
 
   return (
@@ -63,7 +146,11 @@ export function Topbar({ title, subtitle }) {
           <LocationSelector
             location={location}
             locations={locations}
+            snapshotLocations={snapshotLocations}
+            dataSourceMode={dataSourceMode}
+            setDataSourceMode={setDataSourceMode}
             selectLocation={selectLocation}
+            selectSnapshotLocation={selectSnapshotLocation}
           />
         </div>
 

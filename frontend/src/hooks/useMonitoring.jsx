@@ -1,7 +1,10 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useLocationContext } from '@/hooks/locationContext'
 import { MonitoringContext } from '@/hooks/monitoringContext'
-import { fetchMonitoringWithStoredFallback } from '@/lib/monitoringService'
+import {
+  fetchMonitoringWithStoredFallback,
+  fetchSnapshotMonitoring,
+} from '@/lib/monitoringService'
 
 const STALE_THRESHOLD_MS = 2 * 60 * 60 * 1000 // 2 hours
 
@@ -21,7 +24,7 @@ function computeIsStale(monitoring) {
 }
 
 export function MonitoringProvider({ children }) {
-  const { location, requestGeolocation } = useLocationContext()
+  const { location, requestGeolocation, dataSourceMode } = useLocationContext()
   const [fetchState, setFetchState] = useState({
     key: null,
     monitoring: null,
@@ -30,22 +33,34 @@ export function MonitoringProvider({ children }) {
   const [refreshTick, setRefreshTick] = useState(0)
   const requestedGeoOnce = useRef(false)
 
-  const activeKey = `${location.lat},${location.lng}#${refreshTick}`
+  const activeKey = `${dataSourceMode}:${location.name}:${location.lat},${location.lng}#${refreshTick}`
   const loading = fetchState.key !== activeKey
   const monitoring = fetchState.key === activeKey ? fetchState.monitoring : null
   const error = fetchState.key === activeKey ? fetchState.error : null
 
   useEffect(() => {
-    if (!requestedGeoOnce.current) {
+    if (!requestedGeoOnce.current && dataSourceMode === 'live') {
       requestedGeoOnce.current = true
       requestGeolocation()
     }
-  }, [requestGeolocation])
+  }, [requestGeolocation, dataSourceMode])
 
   useEffect(() => {
     const controller = new AbortController()
     let active = true
-    fetchMonitoringWithStoredFallback(location.lat, location.lng, { signal: controller.signal })
+    const req =
+      dataSourceMode === 'snapshot'
+        ? fetchSnapshotMonitoring({
+            locationName: location.name,
+            latitude: location.lat,
+            longitude: location.lng,
+            signal: controller.signal,
+          })
+        : fetchMonitoringWithStoredFallback(location.lat, location.lng, {
+            signal: controller.signal,
+          })
+
+    req
       .then((result) => {
         if (active) {
           setFetchState({ key: activeKey, monitoring: result, error: null })
@@ -64,13 +79,16 @@ export function MonitoringProvider({ children }) {
       active = false
       controller.abort()
     }
-  }, [activeKey, location.lat, location.lng])
+  }, [activeKey, dataSourceMode, location.name, location.lat, location.lng])
 
   const refresh = useCallback(() => {
     setRefreshTick((t) => t + 1)
   }, [])
 
-  const isStale = useMemo(() => computeIsStale(monitoring), [monitoring])
+  const isStale = useMemo(
+    () => (dataSourceMode === 'snapshot' ? false : computeIsStale(monitoring)),
+    [dataSourceMode, monitoring]
+  )
 
   const value = useMemo(
     () => ({

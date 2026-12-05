@@ -100,6 +100,32 @@ class LocationMonitoringData(BaseModel):
     provider_errors: Dict[str, str] = Field(default_factory=dict)
     retrieved_at: str
     disclaimer: str
+    data_source_mode: Literal["live", "snapshot"] = "live"
+    location_name: Optional[str] = None
+    snapshot_collected_at: Optional[str] = None
+    has_snapshot: Optional[bool] = None
+    snapshot_message: Optional[str] = None
+
+
+class DelhiSnapshotLocation(BaseModel):
+    """Configured Delhi snapshot point with latest stored collection timestamp."""
+
+    id: str
+    name: str
+    district: str
+    latitude: float
+    longitude: float
+    verified: bool = True
+    coordinate_status: Optional[str] = None
+    has_snapshot: bool = False
+    latest_collected_at: Optional[str] = None
+
+
+class DelhiSnapshotLocationsResponse(BaseModel):
+    """Response envelope listing configured Delhi snapshot points."""
+
+    ok: bool = True
+    data: List[DelhiSnapshotLocation]
 
 
 class LocationMonitoringResponse(BaseModel):

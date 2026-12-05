@@ -1,20 +1,53 @@
 import { useState, useMemo, useCallback } from 'react'
 import { PRESET_LOCATIONS } from '@/lib/presetLocations'
+import { DELHI_SNAPSHOT_LOCATIONS } from '@/lib/delhiLocations'
 import { LocationContext } from '@/hooks/locationContext'
 import { findNearestPreset, resolveExactLocation } from '@/lib/locationLookup'
 
 export function LocationProvider({ children }) {
   const [selectedId, setSelectedId] = useState(PRESET_LOCATIONS[0].id)
   const [customLocation, setCustomLocation] = useState(null)
+  const [dataSourceMode, setDataSourceModeState] = useState('live') // 'live' | 'snapshot'
   const [selectionVersion, setSelectionVersion] = useState(0)
   const [geoStatus, setGeoStatus] = useState('idle') // idle | requesting | granted | denied | unavailable
   const [geoError, setGeoError] = useState(null)
 
   const selectLocation = useCallback((id) => {
+    const isDelhiPoint = DELHI_SNAPSHOT_LOCATIONS.some((l) => l.id === id)
     setCustomLocation(null)
     setSelectedId(id)
+    setDataSourceModeState(isDelhiPoint ? 'snapshot' : 'live')
     setSelectionVersion((v) => v + 1)
   }, [])
+
+  const selectSnapshotLocation = useCallback((id) => {
+    const target =
+      DELHI_SNAPSHOT_LOCATIONS.find((l) => l.id === id) || DELHI_SNAPSHOT_LOCATIONS[0]
+    setCustomLocation(null)
+    setSelectedId(target.id)
+    setDataSourceModeState('snapshot')
+    setSelectionVersion((v) => v + 1)
+  }, [])
+
+  const setDataSourceMode = useCallback(
+    (mode) => {
+      if (mode === 'snapshot') {
+        setDataSourceModeState('snapshot')
+        setCustomLocation(null)
+        if (!DELHI_SNAPSHOT_LOCATIONS.some((l) => l.id === selectedId)) {
+          setSelectedId(DELHI_SNAPSHOT_LOCATIONS[0].id)
+        }
+        setSelectionVersion((v) => v + 1)
+      } else {
+        setDataSourceModeState('live')
+        if (DELHI_SNAPSHOT_LOCATIONS.some((l) => l.id === selectedId)) {
+          setSelectedId(PRESET_LOCATIONS[0].id)
+        }
+        setSelectionVersion((v) => v + 1)
+      }
+    },
+    [selectedId]
+  )
 
   const setManualCoordinates = useCallback((lat, lng, label = 'Custom location', extra = {}) => {
     const parsedLat = Number(lat)
@@ -114,7 +147,11 @@ export function LocationProvider({ children }) {
 
   const location = useMemo(() => {
     if (customLocation) return customLocation
-    return PRESET_LOCATIONS.find((l) => l.id === selectedId) || PRESET_LOCATIONS[0]
+    return (
+      DELHI_SNAPSHOT_LOCATIONS.find((l) => l.id === selectedId) ||
+      PRESET_LOCATIONS.find((l) => l.id === selectedId) ||
+      PRESET_LOCATIONS[0]
+    )
   }, [customLocation, selectedId])
 
   return (
@@ -122,7 +159,11 @@ export function LocationProvider({ children }) {
       value={{
         location,
         locations: PRESET_LOCATIONS,
+        snapshotLocations: DELHI_SNAPSHOT_LOCATIONS,
+        dataSourceMode,
+        setDataSourceMode,
         selectLocation,
+        selectSnapshotLocation,
         setManualCoordinates,
         requestGeolocation,
         geoStatus,

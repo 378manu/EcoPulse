@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import os
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
@@ -12,6 +14,8 @@ from sqlalchemy.orm import Session
 from backend.database import SessionLocal, get_db
 from backend.app.models import DataSource, EnvironmentalObservation, Location
 from backend.app.schemas.monitoring import (
+    DelhiSnapshotLocation,
+    DelhiSnapshotLocationsResponse,
     LocationMonitoringData,
     LocationMonitoringRequest,
     LocationMonitoringResponse,
@@ -274,6 +278,236 @@ def get_latest_monitoring(
         persisted=0,
         provider_errors={},
     )
+    return LocationMonitoringResponse(ok=True, data=payload)
+
+
+_DELHI_LOCATIONS_PATH = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "data", "delhi_locations.json")
+)
+
+
+def _load_delhi_locations() -> List[Dict[str, Any]]:
+    try:
+        with open(_DELHI_LOCATIONS_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+            return data if isinstance(data, list) else []
+    except OSError:
+        return []
+
+
+def _find_matching_snapshot_location(
+    db: Session,
+    location_name: Optional[str],
+    latitude: Optional[float],
+    longitude: Optional[float],
+) -> tuple[str, float, float, Optional[Location]]:
+    delhi_points = _load_delhi_locations()
+    matched_cfg: Optional[Dict[str, Any]] = None
+
+    if location_name:
+        target = location_name.strip().lower()
+        for pt in delhi_points:
+            if str(pt.get("name", "")).strip().lower() == target or str(pt.get("id", "")).strip().lower() == target:
+                matched_cfg = pt
+                break
+
+    if matched_cfg is None and latitude is not None and longitude is not None:
+        for pt in delhi_points:
+            if (
+                abs(float(pt["latitude"]) - float(latitude)) < 0.002
+                and abs(float(pt["longitude"]) - float(longitude)) < 0.002
+            ):
+                matched_cfg = pt
+                break
+
+    resolved_name = (
+        str(matched_cfg["name"])
+        if matched_cfg is not None
+        else (location_name.strip() if location_name else "Selected Location")
+    )
+    resolved_lat = float(matched_cfg["latitude"]) if matched_cfg is not None else float(latitude or 28.6327)
+    resolved_lon = float(matched_cfg["longitude"]) if matched_cfg is not None else float(longitude or 77.2197)
+
+    loc_row: Optional[Location] = None
+    if resolved_name:
+        loc_row = (
+            db.query(Location)
+            .filter(Location.name == resolved_name, Location.location_type == "delhi_snapshot")
+            .first()
+        )
+    if loc_row is None and latitude is not None and longitude is not None:
+        loc_row = (
+            db.query(Location)
+            .filter(
+                func.abs(Location.latitude - resolved_lat) < 0.002,
+                func.abs(Location.longitude - resolved_lon) < 0.002,
+            )
+            .first()
+        )
+    elif loc_row is None and matched_cfg is not None:
+        loc_row = (
+            db.query(Location)
+            .filter(
+                func.abs(Location.latitude - resolved_lat) < 0.002,
+                func.abs(Location.longitude - resolved_lon) < 0.002,
+            )
+            .first()
+        )
+
+    return resolved_name, resolved_lat, resolved_lon, loc_row
+
+
+@router.get(
+    "/monitoring/snapshots/locations",
+    response_model=DelhiSnapshotLocationsResponse,
+    summary="List configured Delhi snapshot locations with latest collection status",
+)
+def list_snapshot_locations(db: Session = Depends(get_db)):
+    """Return the configured Delhi snapshot points and when each was last collected."""
+    delhi_points = _load_delhi_locations()
+    items: List[DelhiSnapshotLocation] = []
+
+    for pt in delhi_points:
+        name = str(pt["name"])
+        lat = float(pt["latitude"])
+        lon = float(pt["longitude"])
+        _, _, _, loc_row = _find_matching_snapshot_location(db, name, lat, lon)
+        latest_ts: Optional[datetime] = None
+        if loc_row is not None:
+            latest_ts = db.execute(
+                select(func.max(EnvironmentalObservation.collected_at)).where(
+                    EnvironmentalObservation.location_id == loc_row.id,
+                    EnvironmentalObservation.collected_at.is_not(None),
+                )
+            ).scalar()
+
+        items.append(
+            DelhiSnapshotLocation(
+                id=str(pt["id"]),
+                name=name,
+                district=str(pt.get("district") or "Delhi NCR"),
+                latitude=lat,
+                longitude=lon,
+                verified=bool(pt.get("verified", True)),
+                coordinate_status=pt.get("coordinate_status"),
+                has_snapshot=latest_ts is not None,
+                latest_collected_at=latest_ts.isoformat() if latest_ts else None,
+            )
+        )
+
+    return DelhiSnapshotLocationsResponse(ok=True, data=items)
+
+
+@router.get(
+    "/monitoring/snapshot",
+    response_model=LocationMonitoringResponse,
+    summary="Read stored Delhi Open-Meteo snapshot observations for a location",
+)
+def get_snapshot_monitoring(
+    location_name: Optional[str] = Query(None, description="Delhi snapshot location name or ID"),
+    latitude: Optional[float] = Query(None, ge=-90.0, le=90.0),
+    longitude: Optional[float] = Query(None, ge=-180.0, le=180.0),
+    db: Session = Depends(get_db),
+):
+    """Read only stored snapshot observations (``collected_at IS NOT NULL``) for a location.
+
+    Missing fields remain ``Not available`` (``None``) and never default to 0.
+    If no snapshot exists for the location, returns unavailable metrics with
+    ``has_snapshot=False`` and ``snapshot_message='No snapshot for this location'``.
+    """
+    if not location_name and (latitude is None or longitude is None):
+        raise HTTPException(
+            status_code=400,
+            detail="Provide location_name or both latitude and longitude.",
+        )
+
+    resolved_name, resolved_lat, resolved_lon, loc_row = _find_matching_snapshot_location(
+        db, location_name, latitude, longitude
+    )
+
+    latest_collected_at: Optional[datetime] = None
+    rows: List[Any] = []
+    if loc_row is not None:
+        latest_collected_at = db.execute(
+            select(func.max(EnvironmentalObservation.collected_at)).where(
+                EnvironmentalObservation.location_id == loc_row.id,
+                EnvironmentalObservation.collected_at.is_not(None),
+            )
+        ).scalar()
+        if latest_collected_at is not None:
+            stmt = (
+                select(EnvironmentalObservation, DataSource.provider)
+                .join(DataSource, EnvironmentalObservation.data_source_id == DataSource.id)
+                .where(
+                    EnvironmentalObservation.location_id == loc_row.id,
+                    EnvironmentalObservation.collected_at == latest_collected_at,
+                )
+            )
+            rows = db.execute(stmt).fetchall()
+
+    if latest_collected_at is None or not rows:
+        payload = _build_monitoring_payload(
+            latitude=resolved_lat,
+            longitude=resolved_lon,
+            weather_records=[],
+            aq_records=[],
+            persisted=0,
+            provider_errors={},
+        )
+        payload.data_source_mode = "snapshot"
+        payload.location_name = resolved_name
+        payload.has_snapshot = False
+        payload.snapshot_collected_at = None
+        payload.snapshot_message = "No snapshot for this location"
+        return LocationMonitoringResponse(ok=True, data=payload)
+
+    weather_records: List[dict[str, Any]] = []
+    aq_records: List[dict[str, Any]] = []
+    aq_params = {"pm2.5", "pm25", "pm10", "no2", "co", "o3", "so2"}
+
+    for obs, provider in rows:
+        p = obs.parameter_name
+        meta = obs.additional_metadata or {}
+        collected_iso = obs.collected_at.isoformat() if obs.collected_at else None
+        obs_iso = obs.observation_ts.isoformat() if obs.observation_ts else collected_iso
+        rec = {
+            "parameter_name": "pm2.5" if p == "pm25" else p,
+            "measured_value": obs.measured_value,
+            "unit": obs.unit,
+            "observation_ts": obs_iso,
+            "provider": provider,
+            "data_type": meta.get("data_type", "modelled"),
+            "measurement_type": (
+                obs.measurement_type
+                or meta.get("measurement_type")
+                or to_measurement_type(meta.get("data_type"))
+            ),
+            "source_metadata": (
+                {"source_name": meta["source_name"]}
+                if isinstance(meta, dict) and meta.get("source_name")
+                else (meta.get("source_metadata") or {})
+            ),
+        }
+        if p.lower() in aq_params:
+            aq_records.append(rec)
+        else:
+            weather_records.append(rec)
+
+    payload = _build_monitoring_payload(
+        latitude=resolved_lat,
+        longitude=resolved_lon,
+        weather_records=weather_records,
+        aq_records=aq_records,
+        persisted=0,
+        provider_errors={},
+    )
+    snapshot_iso = latest_collected_at.isoformat()
+    payload.data_source_mode = "snapshot"
+    payload.location_name = resolved_name
+    payload.has_snapshot = True
+    payload.snapshot_collected_at = snapshot_iso
+    payload.retrieved_at = snapshot_iso
+    payload.snapshot_message = None
     return LocationMonitoringResponse(ok=True, data=payload)
 
 

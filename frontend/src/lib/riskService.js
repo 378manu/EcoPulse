@@ -156,10 +156,16 @@ export async function fetchGeoJsonCells({
   longitude,
   kRing = 1,
   hoursBack = 24,
+  snapshot = false,
   limit = 200,
   signal,
 } = {}) {
-  const params = { limit, hours_back: hoursBack }
+  const params = { limit }
+  if (snapshot) {
+    params.snapshot = true
+  } else {
+    params.hours_back = hoursBack
+  }
   if (latitude != null && longitude != null) {
     params.latitude = Number(latitude)
     params.longitude = Number(longitude)
@@ -211,9 +217,10 @@ export async function fetchCompoundStress({ resolution, hoursBack = 24, signal }
 /**
  * Fetch hotspot list from the backend API.
  */
-export async function fetchHotspots() {
+export async function fetchHotspots({ snapshot = false } = {}) {
   try {
-    const { data } = await api.get(`${API_PREFIX}/environmental-risk/hotspots`)
+    const params = snapshot ? { snapshot: true } : {}
+    const { data } = await api.get(`${API_PREFIX}/environmental-risk/hotspots`, { params })
     return {
       ok: true,
       hotspots: data?.data?.hotspots ?? [],

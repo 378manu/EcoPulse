@@ -32,6 +32,26 @@ export async function fetchLatestStoredMonitoring(latitude, longitude, { radiusK
 }
 
 /**
+ * Fetch stored Delhi snapshot observations (`GET /api/v1/monitoring/snapshot`).
+ * Never triggers live provider fetching; returns unavailable fields when missing.
+ */
+export async function fetchSnapshotMonitoring(
+  { locationName, latitude, longitude, signal } = {}
+) {
+  const params = {}
+  if (locationName) params.location_name = locationName
+  if (latitude != null && longitude != null) {
+    params.latitude = Number(latitude)
+    params.longitude = Number(longitude)
+  }
+  const { data } = await api.get(`${API_PREFIX}/monitoring/snapshot`, {
+    params,
+    signal,
+  })
+  return data?.data ?? null
+}
+
+/**
  * Fetch live monitoring and automatically fall back to latest stored backend
  * observations (GET /api/v1/monitoring/latest) if live ingestion times out or
  * upstream Open-Meteo is rate-limited.

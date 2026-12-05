@@ -148,15 +148,17 @@ def build_cell_risk_data(
     center_lat: Optional[float] = None,
     center_lng: Optional[float] = None,
     radius_km: Optional[float] = None,
+    snapshot_only: bool = False,
 ) -> Dict[str, Dict[str, Any]]:
     """Compute per-cell aggregated data plus risk results."""
     agg = aggregate_observations(
         session,
         resolution=resolution,
-        hours_back=hours_back,
+        hours_back=None if snapshot_only else hours_back,
         center_lat=center_lat,
         center_lng=center_lng,
         radius_km=radius_km,
+        snapshot_only=snapshot_only,
     )
 
     cells: Dict[str, Dict[str, Any]] = {}
@@ -240,6 +242,7 @@ def build_nearby_cell_risk_data(
     resolution: int = DEFAULT_RESOLUTION,
     k_ring: int = 1,
     hours_back: Optional[int] = 24,
+    snapshot_only: bool = False,
 ) -> Dict[str, Dict[str, Any]]:
     """Build H3 cell risk data for the location's cell and nearby k-ring neighbours.
 
@@ -262,6 +265,7 @@ def build_nearby_cell_risk_data(
         center_lat=latitude,
         center_lng=longitude,
         radius_km=radius_km,
+        snapshot_only=snapshot_only,
     )
 
     result: Dict[str, Dict[str, Any]] = {}

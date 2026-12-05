@@ -12,8 +12,10 @@ import { Card, CardContent } from '@/components/common/Card'
 import { SectionTitle } from '@/components/common/SectionTitle'
 import { LocationBar } from '@/components/common/LocationBar'
 import { SkeletonLoader, StaleDataBanner } from '@/components/common/SkeletonLoader'
+import { SnapshotBanner, SnapshotBadge } from '@/components/common/SnapshotNotice'
 import { ErrorState } from '@/components/common/ErrorState'
 import { EmptyState } from '@/components/common/EmptyState'
+import { useLocationContext } from '@/hooks/locationContext'
 import { useMonitoringContext } from '@/hooks/monitoringContext'
 import { riskBadgeClasses, scoreLabel } from '@/lib/riskService'
 import { cn } from '@/utils/cn'
@@ -58,7 +60,7 @@ function formatTimestamp(iso) {
   }
 }
 
-function ConditionCard({ label, metric, icon: Icon }) {
+function ConditionCard({ label, metric, icon: Icon, isSnapshot = false, snapshotCollectedAt = null, hasSnapshot = true }) {
   const available = metric && metric.status === 'available' && metric.value != null
   const mType = metric?.measurement_type || 'UNKNOWN'
   const badgeText = BADGE_LABELS[mType] || 'Unknown'
@@ -92,6 +94,15 @@ function ConditionCard({ label, metric, icon: Icon }) {
           )}
         </div>
 
+        {isSnapshot && (
+          <SnapshotBadge
+            collectedAt={snapshotCollectedAt}
+            hasSnapshot={hasSnapshot}
+            isSnapshotMode={true}
+            className="w-full justify-start"
+          />
+        )}
+
         <div className="space-y-1 pt-2 border-t border-border-subtle text-[11px] text-text-secondary">
           <div className="flex items-center gap-1.5 truncate">
             <Database className="w-3 h-3 shrink-0" />
@@ -110,7 +121,11 @@ function ConditionCard({ label, metric, icon: Icon }) {
 }
 
 export function MonitoringPage() {
+  const { dataSourceMode = 'live' } = useLocationContext()
   const { monitoring, loading, error, isStale, refresh } = useMonitoringContext()
+  const isSnapshot = dataSourceMode === 'snapshot'
+  const hasSnapshot = monitoring ? monitoring.has_snapshot !== false : true
+  const snapshotCollectedAt = monitoring?.snapshot_collected_at || monitoring?.retrieved_at || null
 
   const weather = monitoring?.weather || {}
   const airQuality = monitoring?.air_quality || {}
@@ -148,7 +163,9 @@ export function MonitoringPage() {
 
       <LocationBar h3Index={monitoring?.h3_index} loading={loading} onRefresh={refresh} />
 
-      {isStale && <StaleDataBanner timestamp={monitoring?.retrieved_at} />}
+      <SnapshotBanner monitoring={monitoring} isSnapshotMode={isSnapshot} />
+
+      {!isSnapshot && isStale && <StaleDataBanner timestamp={monitoring?.retrieved_at} />}
 
       {loading ? (
         <SkeletonLoader rows={9} />
@@ -196,6 +213,11 @@ export function MonitoringPage() {
                   <span className="inline-flex items-center rounded-full border border-border-subtle bg-accent-light px-2.5 py-0.5 text-[11px] font-semibold text-text-primary">
                     Modelled
                   </span>
+                  <SnapshotBadge
+                    collectedAt={snapshotCollectedAt}
+                    hasSnapshot={hasSnapshot}
+                    isSnapshotMode={isSnapshot}
+                  />
                 </div>
                 <div className="flex flex-wrap items-baseline gap-2.5">
                   <span className="text-3xl font-bold text-text-primary">
@@ -231,6 +253,9 @@ export function MonitoringPage() {
                 label={item.label}
                 metric={item.metric}
                 icon={item.icon}
+                isSnapshot={isSnapshot}
+                snapshotCollectedAt={snapshotCollectedAt}
+                hasSnapshot={hasSnapshot}
               />
             ))}
           </div>
