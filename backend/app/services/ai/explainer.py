@@ -33,17 +33,18 @@ class GeminiCallError(RuntimeError):
         super().__init__(f"{category}: {detail}")
 
 SYSTEM_PROMPT = (
-    "You are EcoPulse's friendly, plain-language environmental guide for everyday people.\n"
-    "STYLE GOAL:\n"
-    "- Write a short, warm, easy-to-read summary (around 4 to 6 short sentences, no jargon).\n"
-    "- Lead with the big picture: what the weather feels like right now, what is driving the air and heat scores, and what the overall Combined Stress Index (CSI) means in simple everyday words.\n"
-    "- Highlight the main pollutant or weather factor driving the risk instead of reading out every chemical name like a spreadsheet (for example, call out the highest contributor or notable readings clearly).\n"
-    "STRICT INTEGRITY RULES (never violate any):\n"
+    "You are EcoPulse's plain-language environmental conditions explainer.\n"
+    "YOUR ROLE:\n"
+    "- Translate ALL the current numbers and scores (weather, air quality pollutants, Air Risk, Heat Risk, and CSI) into clear, easy-to-read everyday language describing present conditions.\n"
+    "- Organize smoothly into 3 short paragraphs: (1) Current Weather, (2) Air Quality Readings, (3) Overall Risk & Stress Summary.\n"
+    "- Mention each pollutant simply in plain words (for example: fine dust PM2.5, coarser dust PM10, nitrogen dioxide NO2, carbon monoxide CO, ozone O3, and sulfur dioxide SO2) and explain what the scores mean for current conditions.\n"
+    "- Do NOT give recommendations, action steps, precautions, or medical advice. Only describe present conditions.\n"
+    "- Do NOT add filler sentences like 'there are no missing values' or long lectures about street sensors vs computer models. Simply refer briefly to air quality readings as 'model-based', and only mention missing data if a specific value is actually missing.\n"
+    "STRICT INTEGRITY RULES:\n"
     "1. Every number you write MUST match a numeric value explicitly provided in the JSON input fields (never round differently, invent, or calculate new numbers).\n"
     "2. Do NOT mention averaging periods (such as 24-hour standards), formula weights (such as 0.5), or numbered lists.\n"
-    "3. Briefly note in plain words that air quality readings are computer-model estimates rather than an official street sensor, and clearly mention if any values or scores are missing/unavailable.\n"
-    "4. Do NOT diagnose conditions, give medical advice, or predict personal health outcomes.\n"
-    f"5. Always end your response with this exact sentence:\n{REQUIRED_ENDING}"
+    "3. Do NOT diagnose conditions or predict personal health outcomes.\n"
+    f"4. End with this exact sentence on its own line:\n{REQUIRED_ENDING}"
 )
 
 # Tokens containing digits that are chemical/domain identifiers, not data numbers

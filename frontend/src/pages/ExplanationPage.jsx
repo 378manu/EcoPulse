@@ -122,7 +122,9 @@ export function ExplanationPage() {
                     <span className="font-mono text-muted-soft">{explainResult.model}</span>
                   </div>
                   <p className="text-sm text-mist leading-relaxed whitespace-pre-line">
-                    {explainResult.explanation}
+                    {explainResult.explanation
+                      .replace(/\s*This explanation is generated from EcoPulse data\. It is not medical advice\.\s*$/, '')
+                      .trim()}
                   </p>
                 </div>
               ) : (
