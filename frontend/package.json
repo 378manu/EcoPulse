@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "test": "node tests/routes.test.mjs && node tests/profile_and_guidance.test.mjs",
+    "test": "node tests/routes.test.mjs && node tests/profile_and_guidance.test.mjs && node tests/check_my_area.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
