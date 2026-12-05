@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import React from 'react'
@@ -355,6 +356,21 @@ try {
   assert.ok(deniedHtml.includes('area-city-search'))
   assert.ok(deniedHtml.includes('Pick a point on the map'))
   console.log('PASS Denied location renders plain explanation and manual entry controls')
+
+  // 7. Results panel uses inverted tokens independently of hero/page theme
+  assert.ok(!homeHtml.includes('results-panel-inverted'))
+  assert.ok(!homeHtml.includes('bg-panel-bg'))
+  assert.ok(resultsHtml.includes('results-panel-inverted'))
+  assert.ok(resultsHtml.includes('bg-panel-bg'))
+  assert.ok(resultsHtml.includes('bg-panel-surface'))
+  assert.ok(resultsHtml.includes('text-panel-text'))
+  assert.ok(resultsHtml.includes('text-panel-text-muted'))
+  assert.ok(resultsHtml.includes('bg-panel-badge-bg'))
+  assert.ok(resultsHtml.includes('text-panel-badge-text'))
+  const cssSource = fs.readFileSync(path.join(frontendRoot, 'src', 'index.css'), 'utf8')
+  assert.ok(cssSource.includes('--panel-bg: #101A13;'))
+  assert.ok(cssSource.includes('--panel-bg: #FEFDF7;'))
+  console.log('PASS Inverted panel tokens scoped cleanly to CheckMyAreaPanel and index.css')
 } finally {
   await vite.close()
 }
