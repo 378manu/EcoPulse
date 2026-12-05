@@ -4,7 +4,7 @@
  * Uses the shared Axios `api` instance. Never fabricates H3 cells or scores.
  */
 
-import { api } from './api'
+import { api } from '@/api/client'
 
 const API_PREFIX = '/api/v1'
 

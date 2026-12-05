@@ -1,16 +1,24 @@
 import { useState, useEffect } from 'react'
 import { useLocation, NavLink } from 'react-router-dom'
 import {
-  LayoutDashboard,
+  Home,
+  Activity,
+  ShieldCheck,
   Map,
+  Gauge,
+  Sparkles,
   Menu,
   X,
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
 
-const NAV_ITEMS = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard },
-  { to: '/map', label: 'Environmental Risk Map', icon: Map },
+export const NAV_ITEMS = [
+  { to: '/', label: 'Home', shortLabel: 'Home', icon: Home },
+  { to: '/monitoring', label: 'Monitoring', shortLabel: 'Monitor', icon: Activity },
+  { to: '/recommendations', label: 'Recommendations', shortLabel: 'Actions', icon: ShieldCheck },
+  { to: '/risk-map', label: 'H3 Risk Map', shortLabel: 'Map', icon: Map },
+  { to: '/csi', label: 'CSI Score', shortLabel: 'CSI', icon: Gauge },
+  { to: '/explanation', label: 'AI Explanation', shortLabel: 'Explain', icon: Sparkles },
 ]
 
 function navLinkClass({ isActive }) {
@@ -20,6 +28,10 @@ function navLinkClass({ isActive }) {
       ? 'bg-emerald-subtle text-emerald-soft border-r-2 border-emerald shadow-[0_0_0_1px_rgba(16,185,129,0.25)]'
       : 'text-muted-soft hover:bg-surface-3 hover:text-mist border-r-2 border-transparent'
   )
+}
+
+function isActiveClass(route, current) {
+  return route === '/' ? current === route : current.startsWith(route)
 }
 
 export function Sidebar({ open = true, onClose }) {
@@ -44,84 +56,118 @@ export function Sidebar({ open = true, onClose }) {
   )
 
   return (
-    <div className="relative z-50">
-      {isMobile && visible && (
-        <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
-          onClick={() => {
-            setMobileOpen(false)
-            onClose?.()
-          }}
-          aria-hidden="true"
-        />
-      )}
-      <aside
-        id="primary-navigation"
-        className={sidebarClass}
-        aria-label="Main navigation"
-        aria-hidden={isMobile && !mobileOpen}
-        inert={isMobile && !mobileOpen}
-      >
-        <div className="flex items-center gap-2.5 px-5 py-5 border-b border-border">
-          <div className="w-8 h-8 rounded-lg border border-emerald-subtle bg-emerald-subtle flex items-center justify-center text-emerald-deep font-bold text-xs tracking-tighter uppercase">
-            EP
+    <>
+      <div className="relative z-50">
+        {isMobile && visible && (
+          <div
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+            onClick={() => {
+              setMobileOpen(false)
+              onClose?.()
+            }}
+            aria-hidden="true"
+          />
+        )}
+        <aside
+          id="primary-navigation"
+          className={sidebarClass}
+          aria-label="Main navigation"
+          aria-hidden={isMobile && !mobileOpen}
+          inert={isMobile && !mobileOpen}
+        >
+          <div className="flex items-center gap-2.5 px-5 py-5 border-b border-border">
+            <div className="w-8 h-8 rounded-lg border border-emerald-subtle bg-emerald-subtle flex items-center justify-center text-emerald-deep font-bold text-xs tracking-tighter uppercase">
+              EP
+            </div>
+            <div>
+              <div className="text-xs font-bold text-mist tracking-tighter uppercase leading-none">
+                EcoPulse 2.0
+              </div>
+              <div className="text-[10px] text-muted leading-none">Environmental Intelligence</div>
+            </div>
           </div>
-          <div>
-            <div className="text-xs font-bold text-mist tracking-tighter uppercase leading-none">EcoPulse</div>
-            <div className="text-[10px] text-muted leading-none">Environmental Intelligence</div>
-          </div>
-        </div>
 
-        <nav className="flex-1 px-3 py-4 space-y-0.5" aria-label="Primary navigation">
+          <nav className="flex-1 px-3 py-4 space-y-0.5" aria-label="Primary navigation">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  className={navLinkClass}
+                  onClick={() => {
+                    setMobileOpen(false)
+                    onClose?.()
+                  }}
+                >
+                  <Icon
+                    className={cn(
+                      'w-4 h-4 shrink-0',
+                      isActiveClass(item.to, location.pathname)
+                        ? 'text-emerald-soft'
+                        : 'text-muted-soft'
+                    )}
+                  />
+                  {item.label}
+                </NavLink>
+              )
+            })}
+          </nav>
+
+          <div className="px-4 py-4 border-t border-border">
+            <div className="flex items-center gap-3 text-xs">
+              <div className="w-2 h-2 rounded-full bg-emerald-soft animate-pulse" />
+              <span className="text-muted">5 active features</span>
+            </div>
+          </div>
+        </aside>
+
+        {isMobile && (
+          <button
+            type="button"
+            onClick={() => setMobileOpen((p) => !p)}
+            className={cn(
+              'fixed z-50 left-4 top-4 rounded-lg border border-border-soft bg-surface px-3 py-2 text-xs text-mist shadow-elevated lg:hidden',
+              mobileOpen ? 'text-emerald-soft border-emerald-subtle' : ''
+            )}
+            aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={mobileOpen}
+            aria-controls="primary-navigation"
+          >
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        )}
+      </div>
+
+      {/* Mobile bottom navigation bar */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-surface/95 backdrop-blur-md lg:hidden"
+      >
+        <div className="grid grid-cols-6 gap-0.5 px-1 py-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
+            const active = isActiveClass(item.to, location.pathname)
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
-                className={navLinkClass}
-                onClick={() => {
-                  setMobileOpen(false)
-                  onClose?.()
-                }}
+                className={cn(
+                  'flex flex-col items-center justify-center gap-0.5 rounded-md py-1 text-[10px] font-medium transition-colors',
+                  active ? 'text-emerald-soft bg-emerald-subtle' : 'text-muted-soft hover:text-mist'
+                )}
               >
-                <Icon className={cn('w-4 h-4 shrink-0', isActiveClass(item.to, location.pathname) ? 'text-emerald-soft' : 'text-muted-soft')} />
-                {item.label}
+                <Icon className="w-4 h-4" />
+                <span className="truncate max-w-full px-0.5">{item.shortLabel}</span>
               </NavLink>
             )
           })}
-        </nav>
-
-        <div className="px-4 py-4 border-t border-border">
-          <div className="flex items-center gap-3 text-xs">
-            <div className="w-2 h-2 rounded-full bg-emerald-soft animate-pulse" />
-            <span className="text-muted">System nominal</span>
-          </div>
         </div>
-      </aside>
-
-      {isMobile && (
-        <button
-          type="button"
-          onClick={() => setMobileOpen((p) => !p)}
-          className={cn(
-            'fixed z-50 left-4 top-4 rounded-lg border border-border-soft bg-surface px-3 py-2 text-xs text-mist shadow-elevated lg:hidden',
-            mobileOpen ? 'text-emerald-soft border-emerald-subtle' : ''
-          )}
-          aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
-          aria-expanded={mobileOpen}
-          aria-controls="primary-navigation"
-        >
-          {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-        </button>
-      )}
-    </div>
+      </nav>
+    </>
   )
-}
-
-function isActiveClass(route, current) {
-  return route === '/' ? current === route : current.startsWith(route)
 }
 
 export default Sidebar
