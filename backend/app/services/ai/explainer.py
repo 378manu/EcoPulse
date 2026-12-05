@@ -193,7 +193,7 @@ async def _call_gemini(
         ],
         "generationConfig": {
             "temperature": 0.1,
-            "maxOutputTokens": 450,
+            "maxOutputTokens": 800,
         },
     }
     try:
@@ -253,7 +253,7 @@ async def _call_gemini(
     if not candidates:
         raise GeminiCallError("empty response", "Gemini API returned no candidates")
     parts = (candidates[0].get("content") or {}).get("parts") or []
-    text = "".join(str(p.get("text", "")) for p in parts).strip()
+    text = "".join(str(p.get("text", "")) for p in parts if not p.get("thought")).strip()
     if not text:
         raise GeminiCallError("empty response", "Gemini API returned empty text")
     return text
@@ -266,7 +266,7 @@ async def explain_environmental_risk(
 ) -> Dict[str, Any]:
     """Generate and validate a plain-language explanation for structured risk data."""
     api_key = (settings.gemini_api_key or os.environ.get("GEMINI_API_KEY") or "").strip() or None
-    model = settings.gemini_model or os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
+    model = settings.gemini_model or os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 
     if not api_key and llm_caller is None:
         return {
