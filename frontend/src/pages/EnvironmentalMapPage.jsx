@@ -35,6 +35,9 @@ export function EnvironmentalMapPage() {
         <EnvironmentalMap
           center={currentLevel.center}
           zoom={currentLevel.zoom}
+          latitude={location.lat}
+          longitude={location.lng}
+          kRing={1}
           recenterKey={`${geoLevel}-${selectionVersion}`}
           className="absolute inset-0"
         />

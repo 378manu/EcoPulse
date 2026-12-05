@@ -20,40 +20,43 @@ classification category.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Dict, Optional
 
-# Weights for the two components.
-AIR_WEIGHT = 0.5
-HEAT_WEIGHT = 0.5
+_RISK_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "risk_thresholds.json"
+
+
+def _load_csi_config() -> dict:
+    with _RISK_CONFIG_PATH.open("r", encoding="utf-8") as fh:
+        return json.load(fh)["csi"]
+
+
+_CSI_CFG = _load_csi_config()
+
+# Weights and metadata loaded from config.
+AIR_WEIGHT: float = float(_CSI_CFG["air_weight"])
+HEAT_WEIGHT: float = float(_CSI_CFG["heat_weight"])
+METHODOLOGY_VERSION: str = str(_CSI_CFG["methodology_version"])
+CSI_LABEL: str = str(_CSI_CFG["label"])
 
 # CSI category thresholds: (upper_bound, category)
-CSI_CATEGORIES = [
-    (20.0, "Low"),
-    (40.0, "Moderate"),
-    (60.0, "Elevated"),
-    (80.0, "High"),
-    (100.0, "Very High"),
-]
+CSI_CATEGORIES = [(float(bound), str(cat)) for bound, cat in _CSI_CFG["categories"]]
 
 
 def categorize_csi(score: Optional[float]) -> str:
     """Return the CSI risk category for a 0-100 score."""
     if score is None:
         return "N/A"
-    if score <= 20.0:
-        return "Low"
-    if score <= 40.0:
-        return "Moderate"
-    if score <= 60.0:
-        return "Elevated"
-    if score <= 80.0:
-        return "High"
-    return "Very High"
+    for upper_bound, category in CSI_CATEGORIES:
+        if score <= upper_bound:
+            return category
+    return CSI_CATEGORIES[-1][1]
 
 
 def calculate_csi(
-    air_pollution_risk: Dict,
-    heat_stress_risk: Dict,
+    air_pollution_risk: Optional[Dict],
+    heat_stress_risk: Optional[Dict],
 ) -> Dict:
     """Calculate the Compound Stress Index from component risk dicts.
 
@@ -69,6 +72,8 @@ def calculate_csi(
         - category: string or None
         - formula: string
         - methodology: description
+        - methodology_version: string (e.g. "csi-prototype-v1")
+        - label: prototype disclaimer label
         - valid: bool (True only if both components valid)
     """
     air_score = air_pollution_risk.get("overall_score") if air_pollution_risk else None
@@ -82,12 +87,14 @@ def calculate_csi(
             "air_component": air_score,
             "heat_component": heat_score,
             "category": None,
-            "formula": "CSI = 0.5 × Air Pollution Risk + 0.5 × Heat Stress Risk",
+            "formula": f"CSI = {AIR_WEIGHT} × Air Pollution Risk + {HEAT_WEIGHT} × Heat Stress Risk",
             "methodology": (
                 "Compound Stress Index is only computable when both the "
                 "Air Pollution Risk and Heat Stress Risk components are valid. "
                 "Missing data is never replaced with zero."
             ),
+            "methodology_version": METHODOLOGY_VERSION,
+            "label": CSI_LABEL,
             "valid": False,
         }
 
@@ -101,13 +108,15 @@ def calculate_csi(
         "air_component": round(air_score, 2),
         "heat_component": round(heat_score, 2),
         "category": categorize_csi(csi),
-        "formula": "CSI = 0.5 × Air Pollution Risk + 0.5 × Heat Stress Risk",
+        "formula": f"CSI = {AIR_WEIGHT} × Air Pollution Risk + {HEAT_WEIGHT} × Heat Stress Risk",
         "methodology": (
             "Compound Stress Index (prototype). "
-            f"CSI = 0.5 × Air Pollution Risk ({air_score}) "
-            f"+ 0.5 × Heat Stress Risk ({heat_score}). "
-            "This is a prototype index, not an official government or medical score."
+            f"CSI = {AIR_WEIGHT} × Air Pollution Risk ({air_score}) "
+            f"+ {HEAT_WEIGHT} × Heat Stress Risk ({heat_score}). "
+            f"{CSI_LABEL}"
         ),
+        "methodology_version": METHODOLOGY_VERSION,
+        "label": CSI_LABEL,
         "valid": True,
     }
 
@@ -117,4 +126,6 @@ __all__ = [
     "categorize_csi",
     "AIR_WEIGHT",
     "HEAT_WEIGHT",
+    "METHODOLOGY_VERSION",
+    "CSI_LABEL",
 ]

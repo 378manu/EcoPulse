@@ -20,12 +20,13 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.app.models import EnvironmentalObservation, Location
 from backend.database import Base
 from .geospatial.h3_service import DEFAULT_RESOLUTION, latlng_to_cell
+from .ingestion.normalizer import to_measurement_type
 
 
 class CellAggregation:
@@ -49,6 +50,7 @@ class CellAggregation:
         quality_statuses: List[str],
         units: List[str],
         source_provider_map: Optional[Dict[str, Optional[str]]] = None,
+        measurement_types: Optional[List[str]] = None,
     ):
         self.h3_cell = h3_cell
         self.parameter_name = parameter_name
@@ -67,6 +69,9 @@ class CellAggregation:
         self.units = units
         self.source_provider_map: Dict[str, Optional[str]] = (
             source_provider_map if source_provider_map is not None else {}
+        )
+        self.measurement_types: List[str] = (
+            measurement_types if measurement_types is not None else []
         )
 
     @property
@@ -102,6 +107,7 @@ class CellAggregation:
             "quality_statuses": self.quality_statuses,
             "units": self.units,
             "source_provider_map": self.source_provider_map,
+            "measurement_types": self.measurement_types,
             "age_seconds": self.age_seconds,
             "freshness_hours": self.freshness_hours,
             "has_valid_data": self.has_valid_data,
@@ -113,6 +119,9 @@ def aggregate_observations(
     resolution: int = DEFAULT_RESOLUTION,
     hours_back: Optional[int] = 24,
     location_ids: Optional[List[UUID]] = None,
+    center_lat: Optional[float] = None,
+    center_lng: Optional[float] = None,
+    radius_km: Optional[float] = None,
 ) -> Dict[str, Dict[str, CellAggregation]]:
     """Aggregate environmental observations into H3 cells.
 
@@ -121,6 +130,9 @@ def aggregate_observations(
         resolution: H3 resolution (default 7).
         hours_back: Time window in hours (None = all time).
         location_ids: Optional list of location UUIDs to filter.
+        center_lat: Optional center latitude for PostGIS spatial filter.
+        center_lng: Optional center longitude for PostGIS spatial filter.
+        radius_km: Optional radius in km for PostGIS ST_DWithin (uses GiST index).
 
     Returns:
         Dict mapping h3_cell -> Dict[parameter_name -> CellAggregation].
@@ -135,6 +147,7 @@ def aggregate_observations(
             EnvironmentalObservation.observation_ts,
             EnvironmentalObservation.quality_status,
             EnvironmentalObservation.data_source_id,
+            EnvironmentalObservation.additional_metadata,
             Location.latitude,
             Location.longitude,
         )
@@ -144,33 +157,56 @@ def aggregate_observations(
     if location_ids:
         stmt = stmt.where(EnvironmentalObservation.location_id.in_(location_ids))
 
+    if center_lat is not None and center_lng is not None and radius_km is not None:
+        point_geog = func.ST_SetSRID(func.ST_MakePoint(center_lng, center_lat), 4326)
+        stmt = stmt.where(
+            Location.geom.is_not(None),
+            func.ST_DWithin(Location.geom, point_geog, float(radius_km) * 1000.0),
+        )
+
     if hours_back is not None:
         cutoff = datetime.utcnow() - timedelta(hours=hours_back)
         stmt = stmt.where(EnvironmentalObservation.observation_ts >= cutoff)
 
     rows = session.execute(stmt).fetchall()
 
-    # Group by (h3_cell, parameter_name) -> list of (value, unit, ts, quality, source_id)
-    groups: Dict[Tuple[str, str], List[Tuple]] = {}
+    # Group by (h3_cell, parameter_name) -> list of observation dicts
+    groups: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
 
     for row in rows:
-        param, val, unit, ts, quality, source_id, lat, lon = row
-        if lat is None or lon is None:
+        if len(row) == 9:
+            param, val, unit, ts, quality, source_id, meta, lat, lon = row
+        else:
+            param, val, unit, ts, quality, source_id, lat, lon = row
+            meta = None
+
+        if lat is None or lon is None or val is None:
+            continue
+        try:
+            numeric_val = float(val)
+        except (TypeError, ValueError):
             continue
         try:
             h3_cell = latlng_to_cell(float(lat), float(lon), resolution)
         except (ValueError, TypeError):
             continue
+
+        meta_dict = meta if isinstance(meta, dict) else {}
+        m_type = meta_dict.get("measurement_type") or to_measurement_type(
+            meta_dict.get("data_type")
+        )
+
         key = (h3_cell, param)
         if key not in groups:
             groups[key] = []
         groups[key].append(
             {
-                "value": float(val) if val is not None else 0.0,
+                "value": numeric_val,
                 "unit": unit or "unknown",
                 "ts": ts,
                 "quality": quality,
                 "source_id": source_id,
+                "measurement_type": m_type,
                 "lat": float(lat),
                 "lng": float(lon),
             }
@@ -207,6 +243,9 @@ def aggregate_observations(
         sources = sorted(set(str(o["source_id"]) for o in obs_list if o["source_id"]))
         qualities = sorted(set(str(o["quality"]) for o in obs_list if o["quality"]))
         units = sorted(set(o["unit"] for o in obs_list if o["unit"]))
+        measurement_types = sorted(
+            set(str(o["measurement_type"]) for o in obs_list if o.get("measurement_type"))
+        )
 
         # Batch-resolve DataSource provider for all source IDs (single query per cell+param).
         source_provider_map: Dict[str, Optional[str]] = {}
@@ -249,6 +288,7 @@ def aggregate_observations(
             quality_statuses=qualities,
             units=units,
             source_provider_map=source_provider_map,
+            measurement_types=measurement_types,
         )
 
         if h3_cell not in result:

@@ -271,6 +271,9 @@ export function OverviewPage() {
               </div>
               <EnvironmentalMap
                 center={[location.lat, location.lng]}
+                latitude={location.lat}
+                longitude={location.lng}
+                kRing={1}
                 zoom={12}
                 height={320}
                 recenterKey={`overview-${selectionVersion}-${location.lat}-${location.lng}`}

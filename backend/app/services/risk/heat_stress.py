@@ -26,20 +26,27 @@ and the calculation details (thresholds, flags, formula).
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Dict, List, Optional
 
-# Heat parameters and their stress thresholds.
+_RISK_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "risk_thresholds.json"
+
+
+def _load_heat_config() -> dict:
+    with _RISK_CONFIG_PATH.open("r", encoding="utf-8") as fh:
+        return json.load(fh)["heat_stress"]
+
+
+_HEAT_CFG = _load_heat_config()
+
+# Heat parameters and their stress thresholds (loaded from config).
 # A parameter flags heat stress if measured_value > threshold.
-HEAT_PARAMETERS = {
-    "temperature": {"threshold": 35.0, "unit": "°C", "stress_flag": True},
-    "relative_humidity": {"threshold": 80.0, "unit": "%", "stress_flag": True},
-    "apparent_temperature": {"threshold": 35.0, "unit": "°C", "stress_flag": True},
-    "wind_speed": {"threshold": None, "unit": "m/s", "stress_flag": False},
-}
+HEAT_PARAMETERS = _HEAT_CFG["parameters"]
 
 # Minimum number of valid heat parameters required for a non-None score.
-MIN_VALID_HEAT_PARAMS = 3
+MIN_VALID_HEAT_PARAMS = int(_HEAT_CFG["min_valid_params"])
 
 # Name normalization mapping (observation param_name -> internal key).
 PARAM_MAP = {

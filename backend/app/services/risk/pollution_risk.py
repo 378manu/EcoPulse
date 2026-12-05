@@ -23,27 +23,29 @@ Output includes:
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Dict, List, Optional
 
-# CPCB NAAQS 24-hour standards (µg/m³) - National Ambient Air Quality Standards, India
-CPCB_THRESHOLDS_24H = {
-    "pm25": 60.0,    # PM2.5 24-hour
-    "pm10": 100.0,   # PM10 24-hour
-    "no2": 80.0,     # NO2 24-hour
-    "so2": 80.0,     # SO2 24-hour
-    "co": 2000.0,    # CO 8-hour (mg/m³ -> converted)
-    "o3": 100.0,     # O3 8-hour
+_RISK_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "risk_thresholds.json"
+
+
+def _load_air_config() -> dict:
+    with _RISK_CONFIG_PATH.open("r", encoding="utf-8") as fh:
+        return json.load(fh)["air_pollution"]
+
+
+_AIR_CFG = _load_air_config()
+
+# CPCB NAAQS 24-hour standards (µg/m³) - loaded from config
+CPCB_THRESHOLDS_24H: Dict[str, float] = {
+    k: float(v) for k, v in _AIR_CFG["cpcb_thresholds_24h"].items()
 }
 
-# WHO 2021 AQG 24-hour interim targets (µg/m³)
-WHO_THRESHOLDS_24H = {
-    "pm25": 15.0,    # IT-1
-    "pm10": 45.0,    # IT-1
-    "no2": 25.0,     # 24-hour
-    "so2": 40.0,     # 24-hour
-    "co": 4000.0,    # 24-hour (µg/m³)
-    "o3": 100.0,     # 8-hour
+# WHO 2021 AQG 24-hour interim targets (µg/m³) - loaded from config
+WHO_THRESHOLDS_24H: Dict[str, float] = {
+    k: float(v) for k, v in _AIR_CFG["who_thresholds_24h"].items()
 }
 
 # Pollutant name normalization mapping (observation param_name -> internal key)

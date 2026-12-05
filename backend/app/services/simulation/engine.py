@@ -47,6 +47,7 @@ class ProvenanceClass(str, Enum):
 _PROVIDER_TO_PROVENANCE: Dict[str, ProvenanceClass] = {
     "openaq": ProvenanceClass.VERIFIED_MEASURED,
     "open-meteo": ProvenanceClass.MODELLED_REANALYSIS,
+    "open-meteo-air-quality": ProvenanceClass.MODELLED_REANALYSIS,
     "overpass": ProvenanceClass.MODELLED_REANALYSIS,  # OSM context, not measurement
     "demo": ProvenanceClass.DEMO_SYNTHETIC,
     "citizen": ProvenanceClass.CITIZEN_REPORTED,

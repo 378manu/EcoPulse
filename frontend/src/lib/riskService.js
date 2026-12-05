@@ -1,16 +1,14 @@
 /**
- * Phase 5 map service: fetches H3 hexagonal environmental risk data from the
- * backend and provides utilities for rendering hexagons on Leaflet.
- *
- * Data is fetched from /api/v1/geospatial/cells which returns GeoJSON
- * polygons with per-cell air pollution, heat stress and compound stress
- * risk scores.  When the API is unreachable the caller falls back to demo
- * data (clearly labelled).
+ * H3 Geospatial Risk Map service (Feature 3).
+ * Fetches H3 hexagonal GeoJSON features and risk cells from the backend API.
+ * Uses the shared Axios `api` instance. Never fabricates H3 cells or scores.
  */
 
 import { api } from './api'
 
 const API_PREFIX = '/api/v1'
+
+const INSUFFICIENT_LEGEND_ITEM = { label: 'Insufficient data', color: '#64748b' }
 
 export const RISK_METRICS = {
   air_pollution: {
@@ -23,6 +21,7 @@ export const RISK_METRICS = {
       { label: 'Elevated (40-60)', color: '#f97316' },
       { label: 'High (60-80)', color: '#ef4444' },
       { label: 'Very High (80-100)', color: '#dc2626' },
+      INSUFFICIENT_LEGEND_ITEM,
     ],
   },
   heat_stress: {
@@ -35,6 +34,7 @@ export const RISK_METRICS = {
       { label: 'Elevated (40-60)', color: '#f97316' },
       { label: 'High (60-80)', color: '#ef4444' },
       { label: 'Very High (80-100)', color: '#dc2626' },
+      INSUFFICIENT_LEGEND_ITEM,
     ],
   },
   compound_stress: {
@@ -47,6 +47,7 @@ export const RISK_METRICS = {
       { label: 'Elevated (40-60)', color: '#f97316' },
       { label: 'High (60-80)', color: '#ef4444' },
       { label: 'Very High (80-100)', color: '#dc2626' },
+      INSUFFICIENT_LEGEND_ITEM,
     ],
   },
   none: {
@@ -58,7 +59,7 @@ export const RISK_METRICS = {
 }
 
 export function scoreColor(score) {
-  if (score == null || score === undefined) return '#9ca3af' // gray for missing
+  if (score == null || score === undefined) return '#64748b' // slate gray for insufficient/missing
   if (score <= 20) return '#34d399'
   if (score <= 40) return '#fbbf24'
   if (score <= 60) return '#f97316'
@@ -67,8 +68,14 @@ export function scoreColor(score) {
 }
 
 export function scoreColorByRisk(category) {
-  const map = { low: '#34d399', moderate: '#fbbf24', elevated: '#f97316', high: '#ef4444', 'very high': '#dc2626' }
-  return map[category] ?? '#9ca3af'
+  const map = {
+    low: '#34d399',
+    moderate: '#fbbf24',
+    elevated: '#f97316',
+    high: '#ef4444',
+    'very high': '#dc2626',
+  }
+  return map[String(category || '').toLowerCase()] ?? '#64748b'
 }
 
 function getNestedValue(obj, path) {
@@ -77,17 +84,49 @@ function getNestedValue(obj, path) {
 }
 
 /**
- * Fetch cells from the backend API.
- * @returns {Promise<{ok: boolean, cells: Array, sample?: boolean}>}
+ * Fetch H3 cells as a GeoJSON FeatureCollection from the backend API.
  */
-export async function fetchRiskCells({ limit = 200, offset = 0 } = {}) {
+export async function fetchGeoJsonCells({
+  latitude,
+  longitude,
+  kRing = 1,
+  hoursBack = 24,
+  limit = 200,
+  signal,
+} = {}) {
+  const params = { limit, hours_back: hoursBack }
+  if (latitude != null && longitude != null) {
+    params.latitude = Number(latitude)
+    params.longitude = Number(longitude)
+    params.k_ring = kRing
+  }
+  const { data } = await api.get(`${API_PREFIX}/geospatial/cells/geojson`, {
+    params,
+    signal,
+  })
+  return {
+    ok: true,
+    featureCollection: data,
+    features: data?.features ?? [],
+    metadata: data?.metadata ?? {},
+  }
+}
+
+/**
+ * Fetch cells from the backend API (paginated JSON list).
+ */
+export async function fetchRiskCells({ limit = 200, offset = 0, latitude, longitude, kRing = 1 } = {}) {
   try {
-    const { data } = await api.get(`${API_PREFIX}/geospatial/cells`, {
-      params: { limit, offset },
-    })
+    const params = { limit, offset }
+    if (latitude != null && longitude != null) {
+      params.latitude = Number(latitude)
+      params.longitude = Number(longitude)
+      params.k_ring = kRing
+    }
+    const { data } = await api.get(`${API_PREFIX}/geospatial/cells`, { params })
     return { ok: true, cells: data?.data?.cells ?? [] }
-  } catch {
-    return { ok: true, cells: [], sample: true }
+  } catch (error) {
+    return { ok: false, cells: [], error: error?.message || 'Failed to load H3 cells' }
   }
 }
 
@@ -97,9 +136,20 @@ export async function fetchRiskCells({ limit = 200, offset = 0 } = {}) {
 export async function fetchHotspots() {
   try {
     const { data } = await api.get(`${API_PREFIX}/environmental-risk/hotspots`)
-    return { ok: true, hotspots: data?.data?.hotspots ?? [], counts: data?.data?.counts ?? {}, excluded: data?.data?.excluded ?? [] }
-  } catch {
-    return { ok: true, hotspots: [], counts: {}, excluded: [], sample: true }
+    return {
+      ok: true,
+      hotspots: data?.data?.hotspots ?? [],
+      counts: data?.data?.counts ?? {},
+      excluded: data?.data?.excluded ?? [],
+    }
+  } catch (error) {
+    return {
+      ok: false,
+      hotspots: [],
+      counts: {},
+      excluded: [],
+      error: error?.message || 'Failed to load hotspots',
+    }
   }
 }
 

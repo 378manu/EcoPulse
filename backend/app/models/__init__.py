@@ -8,6 +8,7 @@ from .environmental_alert import EnvironmentalAlert
 from .community_report import CommunityReport
 from .user_profile import UserProfile
 from .personal_exposure_profile import PersonalExposureProfile
+from .risk_results import CellRiskResult, CSIResult, RecommendationLog
 from .simulation import (
     BaselineReadinessState,
     InterventionType,
@@ -28,6 +29,9 @@ __all__ = [
     "CommunityReport",
     "UserProfile",
     "PersonalExposureProfile",
+    "CellRiskResult",
+    "CSIResult",
+    "RecommendationLog",
     "ScenarioStatus",
     "InterventionType",
     "BaselineReadinessState",
