@@ -9,7 +9,7 @@ from typing import Optional
 from uuid import UUID
 
 from geoalchemy2 import Geography
-from sqlalchemy import String, DateTime, Enum as SQLEnum, ForeignKey, Index
+from sqlalchemy import String, DateTime, Enum as SQLEnum, ForeignKey, Index, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -40,8 +40,14 @@ class EnvironmentalObservation(Base, BaseModelMixin, TimestampMixin):
     parameter_name: Mapped[str] = mapped_column(String(50), nullable=False)
     measured_value: Mapped[float] = mapped_column(nullable=False)
     unit: Mapped[str] = mapped_column(String(20), nullable=False)
+    original_unit: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     observation_ts: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
+    )
+    retrieval_ts: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+        server_default=func.now(),
     )
 
     quality_status: Mapped[ObservationQuality] = mapped_column(

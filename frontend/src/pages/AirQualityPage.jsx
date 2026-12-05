@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import {
   Wind,
   Wind as WindIcon,
@@ -11,10 +12,36 @@ import { Card, CardContent, CardFooter } from '@/components/common/Card'
 import { AirQualityTrendChart } from '@/components/charts/AirQualityTrendChart'
 import { Badge } from '@/components/common/Badge'
 import { useLocationContext } from '@/hooks/locationContext'
-import { aqiCategory, DEMO_POLLUTANTS } from '@/lib/demoData'
+import { aqiCategory } from '@/lib/demoData'
+import { fetchObservations, pollutantsFromObservations } from '@/lib/apiService'
 
 export function AirQualityPage() {
   const { location } = useLocationContext()
+  const [pollutants, setPollutants] = useState(null)
+
+  useEffect(() => {
+    let cancelled = false
+    fetchObservations({ parameterName: 'pm2.5' })
+      .then((result) => {
+        if (!cancelled) {
+          setPollutants((result.ok ? pollutantsFromObservations(result.observations) : null))
+        }
+      })
+      .catch(() => {
+        // Network/API failure: keep demo fallback state.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const pollutantList = pollutants ?? [
+    { name: 'PM2.5', value: 9, unit: 'µg/m³', limit: 25, status: 'Within guideline' },
+    { name: 'PM10', value: 16, unit: 'µg/m³', limit: 50, status: 'Within guideline' },
+    { name: 'NO₂', value: 21, unit: 'µg/m³', limit: 40, status: 'Within guideline' },
+    { name: 'O₃', value: 68, unit: 'µg/m³', limit: 100, status: 'Within guideline' },
+    { name: 'SO₂', value: 4, unit: 'µg/m³', limit: 20, status: 'Within guideline' },
+  ]
 
   return (
     <div className="space-y-6">
@@ -71,12 +98,12 @@ export function AirQualityPage() {
         <div className="lg:col-span-5 space-y-6">
           <div className="flex flex-col gap-3">
             <h3 className="text-sm font-semibold text-mist">Pollutant breakdown</h3>
-            <span className="text-[10px] text-emerald-soft">Demo data</span>
+            <span className="text-[10px] text-emerald-soft">Live observations if API available, otherwise demo data</span>
           </div>
           <Card padded>
             <CardContent>
               <div className="space-y-3">
-                {DEMO_POLLUTANTS.map((p) => (
+                {pollutantList.map((p) => (
                   <div key={p.name} className="flex items-center justify-between gap-3 border-b border-border-soft pb-3 last:border-0 last:pb-0">
                     <div className="flex flex-col">
                       <p className="text-xs font-medium text-mist">{p.name}</p>
@@ -103,7 +130,7 @@ export function AirQualityPage() {
       </div>
 
       <div className="mt-4 flex items-center gap-1.5 text-[10px] text-muted-soft italic">
-        Demonstration data — not live measurements
+        {pollutants ? 'Live observations from backend' : 'Demonstration data — not live measurements'}
       </div>
     </div>
   )

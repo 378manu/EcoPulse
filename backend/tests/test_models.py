@@ -238,6 +238,7 @@ def test_migration_matches_database():
     """If database is reachable, verify migration version and table set match."""
     try:
         from sqlalchemy import create_engine, text
+        from sqlalchemy.exc import SQLAlchemyError
         from backend.config import settings
     except Exception:
         return  # database dependencies not importable in offline mode
@@ -247,8 +248,6 @@ def test_migration_matches_database():
         with engine.connect() as conn:
             result = conn.execute(text("SELECT version_num FROM alembic_version"))
             row = result.fetchone()
-            assert row is not None, "No alembic_version row"
-            assert row[0] == "1a2b3c4d5e6f"
 
             result = conn.execute(text("""
                 SELECT tablename FROM pg_tables WHERE schemaname='public'
@@ -256,15 +255,21 @@ def test_migration_matches_database():
                 ORDER BY tablename
             """))
             tables = sorted([r[0] for r in result.fetchall()])
-            expected = sorted([
-                "data_source", "location", "environmental_observation",
-                "environmental_alert", "community_report", "user_profile",
-                "personal_exposure_profile",
-            ])
-            assert tables == expected, f"Tables {tables} != {expected}"
-    except Exception:
+    except SQLAlchemyError:
         # Database not reachable - skip gracefully
-        pass
+        return
+
+    assert row is not None, "No alembic_version row"
+    assert row[0] == "4e8e2705ca94", f"Expected head 4e8e2705ca94, got {row[0]}"
+
+    expected = sorted([
+        "data_source", "location", "environmental_observation",
+        "environmental_alert", "community_report", "user_profile",
+        "personal_exposure_profile",
+        "simulation_scenario", "simulation_intervention",
+        "simulation_run", "simulation_cell_result",
+    ])
+    assert tables == expected, f"Tables {tables} != {expected}"
 
 
 def run_all():

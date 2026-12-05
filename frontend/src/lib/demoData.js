@@ -13,31 +13,38 @@ export const DEMO_SOURCE_NOTE =
   'prototype and do not reflect live environmental measurements.';
 
 export const DEMO_LOCATIONS = [
-  { id: 'montrose', name: 'Montrose', district: 'Northern', lat: 55.9533, lng: -3.1883, aqi: 42 },
-  { id: 'west-end', name: 'West End', district: 'Central', lat: 55.9480, lng: -3.2050, aqi: 58 },
-  { id: 'st-giles', name: "St. Giles' District", district: 'Central', lat: 55.9486, lng: -3.1900, aqi: 67 },
-  { id: 'the-meadows', name: 'The Meadows', district: 'Southern', lat: 55.9395, lng: -3.1870, aqi: 31 },
-  { id: 'leith', name: 'Leith', district: 'North', lat: 55.9776, lng: -3.1770, aqi: 51 },
+  { id: 'indiranagar', name: 'Indiranagar', district: 'Bengaluru Urban', lat: 12.9716, lng: 77.5946, aqi: 78 },
+  { id: 'koramangala', name: 'Koramangala', district: 'Bengaluru Urban', lat: 12.9334, lng: 77.6204, aqi: 65 },
+  { id: 'whitefield', name: 'Whitefield', district: 'Bengaluru Urban', lat: 12.9693, lng: 77.7615, aqi: 82 },
+  { id: 'jayanagar', name: 'Jayanagar', district: 'Bengaluru Urban', lat: 12.9342, lng: 77.6580, aqi: 58 },
+  { id: 'electronic_city', name: 'Electronic City', district: 'Bengaluru Urban', lat: 12.9140, lng: 77.6939, aqi: 71 },
+  { id: 'hebbal', name: 'Hebbal', district: 'Bengaluru Urban', lat: 13.0293, lng: 77.6042, aqi: 91 },
+  { id: 'yelahanka', name: 'Yelahanka', district: 'Bengaluru Urban', lat: 13.1250, lng: 77.7183, aqi: 68 },
+  { id: 'malleshwaram', name: 'Malleshwaram', district: 'Bengaluru Urban', lat: 13.0368, lng: 77.6383, aqi: 54 },
+  { id: 'rajajinagar', name: 'Rajajinagar', district: 'Bengaluru Urban', lat: 12.9738, lng: 77.5802, aqi: 63 },
+  { id: 'marathahalli', name: 'Marathahalli', district: 'Bengaluru Urban', lat: 12.9599, lng: 77.7107, aqi: 67 },
+  { id: 'vijayanagar', name: 'Vijayanagar', district: 'Bengaluru Urban', lat: 12.9506, lng: 77.5521, aqi: 74 },
+  { id: 'hsr_layout', name: 'HSR Layout', district: 'Bengaluru Urban', lat: 12.9563, lng: 77.6940, aqi: 79 },
 ];
 
 export const DEMO_LOCATION = DEMO_LOCATIONS[0];
 
 export const DEMO_ENVIRONMENT = {
   location: DEMO_LOCATION,
-  airQualityIndex: 42,
-  airQualityCategory: 'Good',
-  temperature: 14.2,
+  airQualityIndex: 78,
+  airQualityCategory: 'Moderate',
+  temperature: 28.5,
   temperatureUnit: '°C',
-  feelsLike: 13.6,
-  humidity: 68,
-  pressure: 1016,
-  windSpeed: 9.2,
+  feelsLike: 31.2,
+  humidity: 65,
+  pressure: 1013,
+  windSpeed: 12.5,
   windUnit: 'km/h',
-  greenCoverage: 41,
-  compoundStressIndex: 34,
+  greenCoverage: 35,
+  compoundStressIndex: 52,
   compoundStressIndexLabel: 'Moderate',
-  riskLevel: 'Low',
-  riskTrend: 'improving',
+  riskLevel: 'Moderate',
+  riskTrend: 'steady',
   updatedAt: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
 };
 

@@ -1,66 +1,106 @@
-import {
-  MapPin,
-  Hexagon,
-} from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { Hexagon, MapPin } from 'lucide-react'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/common/Card'
 import { SectionTitle } from '@/components/common/SectionTitle'
 import { EnvironmentalMap } from '@/components/maps/EnvironmentalMap'
-import { RiskBadge } from '@/components/dashboard/RiskBadge'
+import { useLocationContext } from '@/hooks/locationContext'
 import { DEMO_LOCATIONS } from '@/lib/demoData'
 
-const mapMarkers = DEMO_LOCATIONS.map((loc) => ({
-  id: loc.id,
-  lat: loc.lat,
-  lng: loc.lng,
-  label: `${loc.name} — AQI ${loc.aqi} (sample point)`,
-}))
+const GEOGRAPHIC_LEVELS = {
+  INDIA: { label: 'India', center: [20.5937, 78.9629], zoom: 5 },
+  KARNATAKA: { label: 'Karnataka', center: [15.3173, 75.7139], zoom: 7 },
+  BENGALURU: { label: 'Bengaluru', center: [12.9716, 77.5946], zoom: 11 },
+  NEIGHBOURHOOD: { label: 'Neighbourhood' },
+}
 
 export function EnvironmentalMapPage() {
+  const [geoLevel, setGeoLevel] = useState('BENGALURU')
+  const { location, selectLocation, selectionVersion } = useLocationContext()
+  const initialSelectionVersion = useRef(selectionVersion)
+
+  useEffect(() => {
+    if (selectionVersion !== initialSelectionVersion.current) {
+      setGeoLevel('NEIGHBOURHOOD')
+    }
+  }, [selectionVersion])
+
+  const currentLevel = geoLevel === 'NEIGHBOURHOOD'
+    ? { center: [location.lat, location.lng], zoom: 14 }
+    : GEOGRAPHIC_LEVELS[geoLevel]
+  const neighborhoodList = DEMO_LOCATIONS.filter(l => l.district.includes('Bengaluru'))
+
   return (
     <div className="flex flex-col h-screen">
       <div className="flex-1 relative min-h-0">
-        <EnvironmentalMap className="absolute inset-0" height="100%" markers={mapMarkers} />
+        <EnvironmentalMap
+          center={currentLevel.center}
+          zoom={currentLevel.zoom}
+          recenterKey={`${geoLevel}-${selectionVersion}`}
+          className="absolute inset-0"
+        />
 
         <aside
           className="absolute right-0 top-0 bottom-0 z-20 w-full md:w-80 flex flex-col border-l border-border bg-surface/95 backdrop-blur-md shadow-lg"
         >
           <div className="p-5 border-b border-border-soft">
             <SectionTitle
-              title="Sample monitoring points"
-              subtitle="Demonstration data — not live measurements"
+              title="Geographic Navigation"
+              subtitle="India → Karnataka → Bengaluru → Neighbourhood"
             />
           </div>
+
           <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="rounded-lg border border-border-soft bg-surface-2 p-3 space-y-2">
+              <p className="text-xs font-medium text-mist">Geographic Level</p>
+              <select
+                value={geoLevel}
+                onChange={(e) => setGeoLevel(e.target.value)}
+                className="w-full bg-surface-3 border border-border-soft rounded px-2 py-1 text-sm text-mist focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                aria-label="Select geographic level"
+              >
+                <option value="INDIA">🇮🇳 India</option>
+                <option value="KARNATAKA">Karnataka</option>
+                <option value="BENGALURU">Bengaluru</option>
+                <option value="NEIGHBOURHOOD">Neighbourhood</option>
+              </select>
+            </div>
+
+            {(geoLevel === 'BENGALURU' || geoLevel === 'NEIGHBOURHOOD') && (
+              <div className="rounded-lg border border-border-soft bg-surface-2 p-3 space-y-2">
+                <p className="text-xs font-medium text-mist">Neighbourhood Selector</p>
+                <div className="grid grid-cols-2 gap-1 max-h-48 overflow-y-auto">
+                  {neighborhoodList.map(n => (
+                    <button
+                      key={n.id}
+                      type="button"
+                      aria-pressed={location.id === n.id}
+                      onClick={() => {
+                        selectLocation(n.id)
+                        setGeoLevel('NEIGHBOURHOOD')
+                      }}
+                      className={`text-left text-xs px-2 py-1 rounded border transition-colors ${
+                        location.id === n.id
+                          ? 'bg-emerald-500/20 border-emerald-500 text-mist font-medium'
+                          : 'bg-surface-3 border-border-soft text-muted hover:bg-surface-2 hover:text-mist'
+                      }`}
+                    >
+                      <MapPin className="w-3 h-3 inline mr-1" />
+                      {n.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="space-y-3">
-              {mapMarkers.map((m) => {
-                const loc = DEMO_LOCATIONS.find((l) => l.id === m.id)
-                return (
-                  <div
-                    key={m.id}
-                    className="flex items-start gap-3 rounded-lg border border-border-soft bg-surface-2 p-3 hover:bg-surface-3 transition-colors group"
-                  >
-                    <div className="flex shrink-0 items-center justify-center w-8 h-8 rounded-lg border border-border-soft bg-surface-3 text-muted">
-                      <MapPin className="w-4 h-4" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-sm font-semibold text-mist truncate">{loc.name}</p>
-                        <RiskBadge level={loc.aqi <= 50 ? 'low' : loc.aqi <= 100 ? 'moderate' : 'high'} />
-                      </div>
-                      <p className="text-xs text-muted truncate">{loc.district} district</p>
-                      <div className="mt-1 flex items-center gap-2 text-xs text-muted-soft">
-                        <span>lat {loc.lat.toFixed(4)}</span>
-                        <span className="w-px h-3 bg-border-soft" />
-                        <span>lng {loc.lng.toFixed(4)}</span>
-                        <span className="w-px h-3 bg-border-soft" />
-                        <span>AQI {loc.aqi}</span>
-                      </div>
-                    </div>
-                  </div>
-                )
-              })}
+              <div className="rounded-lg border border-border-soft bg-surface-2 p-3 text-xs text-muted-soft">
+                Click a hexagon on the map to inspect H3 cell details:
+                centre coordinates, risk scores, observation counts,
+                data quality and provenance.
+              </div>
             </div>
           </div>
+
           <div className="p-4 border-t border-border-soft">
             <Card padded>
               <CardHeader>
@@ -73,10 +113,11 @@ export function EnvironmentalMapPage() {
                 </div>
                 <div className="flex items-center gap-2 text-xs">
                   <Hexagon className="w-3 h-3 text-muted-soft" />
-                  <span className="text-muted">H3 hexagonal risk overlay — Phase 2</span>
+                  <span className="text-muted">H3 hexagonal risk overlay</span>
                 </div>
                 <p className="text-[10px] text-muted italic">
-                  Markers are sample demonstration points labelled accordingly.
+                  Hexagons are coloured by the selected risk metric
+                  (air pollution, heat stress, or compound stress/CSI).
                 </p>
               </CardContent>
             </Card>
