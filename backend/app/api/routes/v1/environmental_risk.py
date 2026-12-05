@@ -143,21 +143,32 @@ def hotspots(
     Missing data is never replaced with zero.
     """
     cells = build_cell_risk_data(db, resolution=resolution, hours_back=hours_back)
-    hotspots = detect_hotspots(
+    hotspots_data = detect_hotspots(
         cells,
+        pollution_threshold=pollution_threshold,
+        heat_threshold=heat_threshold,
+        csi_threshold=csi_threshold,
         min_observations=min_observations,
         max_age_hours=max_age_hours,
-        # Note: baseline comparison currently disabled; legacy compatibility
-        # keeps this argument slot available.
         baseline=None,
     )
+    enriched_hotspots = []
+    for h in hotspots_data["hotspots"]:
+        cell_info = cells.get(h["h3_cell"]) or {}
+        enriched_hotspots.append(
+            {
+                **h,
+                "centre_lat": cell_info.get("centre_lat"),
+                "centre_lng": cell_info.get("centre_lng"),
+            }
+        )
     return {
         "ok": True,
         "data": {
-            "hotspots": hotspots["hotspots"],
-            "excluded": hotspots["excluded"],
-            "counts": hotspots["counts"],
-            "methodology": hotspots["methodology"],
+            "hotspots": enriched_hotspots,
+            "excluded": hotspots_data["excluded"],
+            "counts": hotspots_data["counts"],
+            "methodology": hotspots_data["methodology"],
         },
     }
 

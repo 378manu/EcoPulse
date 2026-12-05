@@ -274,11 +274,14 @@ function Legend({ riskMetric }) {
 
 function MapViewport({ center, zoom, recenterKey }) {
   const map = useMap()
-  const [latitude, longitude] = center
+  const lat = Number(center?.[0])
+  const lng = Number(center?.[1])
 
   useEffect(() => {
-    map.setView([latitude, longitude], zoom, { animate: false })
-  }, [latitude, longitude, map, zoom, recenterKey])
+    if (Number.isFinite(lat) && Number.isFinite(lng)) {
+      map.setView([lat, lng], zoom, { animate: false })
+    }
+  }, [lat, lng, map, zoom, recenterKey])
 
   return null
 }
@@ -443,9 +446,41 @@ export function EnvironmentalMap({
     [onCellSelect]
   )
 
-  const geoJsonKey = `${riskMetric}-${latitude}-${longitude}-${features.length}-${selectedCells.join(',')}`
+  const validFeatures = useMemo(
+    () =>
+      features.filter(
+        (f) =>
+          f &&
+          f.geometry &&
+          Array.isArray(f.geometry.coordinates) &&
+          f.geometry.coordinates.length > 0
+      ),
+    [features]
+  )
 
-  if (loading && features.length === 0) {
+  const validHotspots = useMemo(
+    () =>
+      hotspots.filter(
+        (h) =>
+          h &&
+          h.centre_lat != null &&
+          h.centre_lng != null &&
+          Number.isFinite(Number(h.centre_lat)) &&
+          Number.isFinite(Number(h.centre_lng))
+      ),
+    [hotspots]
+  )
+
+  const safeCenter = useMemo(() => {
+    const lat = Number(center?.[0])
+    const lng = Number(center?.[1])
+    if (Number.isFinite(lat) && Number.isFinite(lng)) return [lat, lng]
+    return [12.9716, 77.5946]
+  }, [center])
+
+  const geoJsonKey = `${riskMetric}-${latitude}-${longitude}-${validFeatures.length}-${selectedCells.join(',')}`
+
+  if (loading && validFeatures.length === 0) {
     return (
       <div
         className={cn('relative w-full rounded-xl border border-border overflow-hidden', className)}
@@ -467,36 +502,39 @@ export function EnvironmentalMap({
       style={containerStyle}
     >
       <MapContainer
-        center={center}
+        center={safeCenter}
         zoom={zoom}
         style={{ height: '100%', width: '100%' }}
         scrollWheelZoom={false}
         aria-label="Environmental risk map with H3 hexagonal overlay"
       >
-        <MapViewport center={center} zoom={zoom} recenterKey={recenterKey} />
+        <MapViewport center={safeCenter} zoom={zoom} recenterKey={recenterKey} />
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
         />
-        {features.length > 0 && (
+        {validFeatures.length > 0 && (
           <GeoJSON
             key={geoJsonKey}
             data={{
               type: 'FeatureCollection',
-              features,
+              features: validFeatures,
             }}
             style={styleFn}
             onEachFeature={onEachFeature}
           />
         )}
-        {hotspots.length > 0 && (
+        {validHotspots.length > 0 && (
           <GeoJSON
-            key={`hotspots-${hotspots.length}`}
+            key={`hotspots-${validHotspots.length}`}
             data={{
               type: 'FeatureCollection',
-              features: hotspots.map((h) => ({
+              features: validHotspots.map((h) => ({
                 type: 'Feature',
-                geometry: { type: 'Point', coordinates: [h.centre_lng, h.centre_lat] },
+                geometry: {
+                  type: 'Point',
+                  coordinates: [Number(h.centre_lng), Number(h.centre_lat)],
+                },
                 properties: { metric: h.metric, score: h.score },
               })),
             }}
