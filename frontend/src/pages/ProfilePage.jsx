@@ -224,7 +224,7 @@ export function ProfilePage() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Personal Environmental Profile (Optional)"
+        title="Personal Environmental Profile"
         subtitle="Feature 2 · Optional preferences for tailoring general non-medical environmental guidance"
         action={
           <button
