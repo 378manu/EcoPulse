@@ -5,7 +5,23 @@ import { cn } from '@/utils/cn'
 export function SnapshotBanner({ monitoring, isSnapshotMode, className }) {
   if (!isSnapshotMode) return null
 
-  const hasSnapshot = monitoring ? monitoring.has_snapshot !== false : true
+  if (!monitoring) {
+    return (
+      <div
+        role="status"
+        data-testid="snapshot-banner"
+        className={cn(
+          'flex items-center gap-2 rounded-lg border border-risk-moderate bg-risk-moderate-tint px-4 py-2.5 text-xs font-medium text-text-primary',
+          className
+        )}
+      >
+        <Database className="w-4 h-4 shrink-0" />
+        <span>Showing stored Delhi snapshot mode. Not live.</span>
+      </div>
+    )
+  }
+
+  const hasSnapshot = monitoring.has_snapshot !== false
   const collectedAt = monitoring?.snapshot_collected_at || monitoring?.retrieved_at || null
 
   if (!hasSnapshot) {
