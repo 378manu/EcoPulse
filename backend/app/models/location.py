@@ -34,15 +34,6 @@ class Location(Base, BaseModelMixin, TimestampMixin):
     observations: Mapped[list["EnvironmentalObservation"]] = (
         relationship(back_populates="location")
     )
-    alerts: Mapped[list["EnvironmentalAlert"]] = relationship(
-        back_populates="location"
-    )
-    user_profiles: Mapped[list["UserProfile"]] = relationship(
-        back_populates="preferred_location"
-    )
-    personal_exposure_profiles: Mapped[list["PersonalExposureProfile"]] = (
-        relationship(back_populates="location")
-    )
 
     def __repr__(self) -> str:
         return f"<Location(name={self.name!r})>"
