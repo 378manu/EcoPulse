@@ -53,6 +53,7 @@ if (typeof globalThis.navigator === 'undefined') {
 
 const ROUTES_TO_CHECK = [
   { path: '/', expectedText: 'Understand your neighbourhood' },
+  { path: '/check', expectedText: 'Back to home' },
   { path: '/monitoring', expectedText: 'not a medical tool' },
   { path: '/recommendations', expectedText: 'not a medical tool' },
   { path: '/risk-map', expectedText: 'not a medical tool' },
