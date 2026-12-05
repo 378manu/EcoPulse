@@ -1,54 +1,87 @@
 /**
  * H3 Geospatial Risk Map service (Feature 3).
  * Fetches H3 hexagonal GeoJSON features and risk cells from the backend API.
- * Uses the shared Axios `api` instance. Never fabricates H3 cells or scores.
+ * Uses approved muted botanical risk tokens and always pairs colours with text labels.
  */
 
 import { api } from '@/api/client'
 
 const API_PREFIX = '/api/v1'
 
-const INSUFFICIENT_LEGEND_ITEM = { label: 'Insufficient data', color: '#64748b' }
+const FALLBACK_TOKENS = {
+  low: '#DDEB9D',
+  moderate: '#EEDB95',
+  elevated: '#EBC899',
+  high: '#C26D54',
+  veryHigh: '#9C4E3B',
+  insufficient: '#E6E1D3',
+  insufficientStroke: '#5F7546',
+  textPrimary: '#405B38',
+  textSecondary: '#5F7546',
+}
+
+export function getRiskTokenColor(cssVarName, fallbackHex) {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return fallbackHex
+  }
+  try {
+    const val = window.getComputedStyle(document.documentElement).getPropertyValue(cssVarName).trim()
+    return val || fallbackHex
+  } catch {
+    return fallbackHex
+  }
+}
+
+export function getPaletteTokens() {
+  return {
+    low: getRiskTokenColor('--risk-low', FALLBACK_TOKENS.low),
+    moderate: getRiskTokenColor('--risk-moderate', FALLBACK_TOKENS.moderate),
+    elevated: getRiskTokenColor('--risk-high', FALLBACK_TOKENS.elevated),
+    high: getRiskTokenColor('--risk-very-high-alt', FALLBACK_TOKENS.high),
+    veryHigh: getRiskTokenColor('--risk-very-high', FALLBACK_TOKENS.veryHigh),
+    insufficient: getRiskTokenColor('--risk-insufficient', FALLBACK_TOKENS.insufficient),
+    insufficientStroke: getRiskTokenColor('--risk-insufficient-stroke', FALLBACK_TOKENS.insufficientStroke),
+    textPrimary: getRiskTokenColor('--text-primary', FALLBACK_TOKENS.textPrimary),
+    textSecondary: getRiskTokenColor('--text-secondary', FALLBACK_TOKENS.textSecondary),
+  }
+}
+
+export function buildLegendItems() {
+  const t = getPaletteTokens()
+  return [
+    { label: 'Low (0-20)', color: t.low },
+    { label: 'Moderate (20-40)', color: t.moderate },
+    { label: 'Elevated (40-60)', color: t.elevated },
+    { label: 'High (60-80)', color: t.high },
+    { label: 'Very High (80-100)', color: t.veryHigh },
+    { label: 'Insufficient data', color: t.insufficient, hatched: true },
+  ]
+}
 
 export const RISK_METRICS = {
   air_pollution: {
     key: 'air_pollution',
     label: 'Air Pollution Risk',
     colorField: 'air_pollution_risk.overall_score',
-    legend: [
-      { label: 'Low (0-20)', color: '#34d399' },
-      { label: 'Moderate (20-40)', color: '#fbbf24' },
-      { label: 'Elevated (40-60)', color: '#f97316' },
-      { label: 'High (60-80)', color: '#ef4444' },
-      { label: 'Very High (80-100)', color: '#dc2626' },
-      INSUFFICIENT_LEGEND_ITEM,
-    ],
+    get legend() {
+      return buildLegendItems()
+    },
   },
   heat_stress: {
     key: 'heat_stress',
     label: 'Heat Stress Risk',
     colorField: 'heat_stress_risk.overall_score',
-    legend: [
-      { label: 'Low (0-20)', color: '#34d399' },
-      { label: 'Moderate (20-40)', color: '#fbbf24' },
-      { label: 'Elevated (40-60)', color: '#f97316' },
-      { label: 'High (60-80)', color: '#ef4444' },
-      { label: 'Very High (80-100)', color: '#dc2626' },
-      INSUFFICIENT_LEGEND_ITEM,
-    ],
+    get legend() {
+      return buildLegendItems()
+    },
   },
   compound_stress: {
     key: 'compound_stress',
     label: 'Compound Stress (CSI)',
     colorField: 'compound_stress.csi',
-    legend: [
-      { label: 'Low (0-20)', color: '#34d399' },
-      { label: 'Moderate (20-40)', color: '#fbbf24' },
-      { label: 'Elevated (40-60)', color: '#f97316' },
-      { label: 'High (60-80)', color: '#ef4444' },
-      { label: 'Very High (80-100)', color: '#dc2626' },
-      INSUFFICIENT_LEGEND_ITEM,
-    ],
+    get legend() {
+      return buildLegendItems()
+    },
   },
   none: {
     key: 'none',
@@ -58,24 +91,56 @@ export const RISK_METRICS = {
   },
 }
 
+export function scoreLabel(score) {
+  if (score == null || score === undefined) return 'Insufficient data'
+  if (score <= 20) return 'Low'
+  if (score <= 40) return 'Moderate'
+  if (score <= 60) return 'Elevated'
+  if (score <= 80) return 'High'
+  return 'Very High'
+}
+
 export function scoreColor(score) {
-  if (score == null || score === undefined) return '#64748b' // slate gray for insufficient/missing
-  if (score <= 20) return '#34d399'
-  if (score <= 40) return '#fbbf24'
-  if (score <= 60) return '#f97316'
-  if (score <= 80) return '#ef4444'
-  return '#dc2626'
+  const t = getPaletteTokens()
+  if (score == null || score === undefined) return t.insufficient
+  if (score <= 20) return t.low
+  if (score <= 40) return t.moderate
+  if (score <= 60) return t.elevated
+  if (score <= 80) return t.high
+  return t.veryHigh
 }
 
 export function scoreColorByRisk(category) {
+  const t = getPaletteTokens()
   const map = {
-    low: '#34d399',
-    moderate: '#fbbf24',
-    elevated: '#f97316',
-    high: '#ef4444',
-    'very high': '#dc2626',
+    low: t.low,
+    moderate: t.moderate,
+    elevated: t.elevated,
+    high: t.high,
+    'very high': t.veryHigh,
   }
-  return map[String(category || '').toLowerCase()] ?? '#64748b'
+  return map[String(category || '').toLowerCase()] ?? t.insufficient
+}
+
+export function riskBadgeClasses(categoryOrScore) {
+  const key =
+    typeof categoryOrScore === 'number'
+      ? scoreLabel(categoryOrScore).toLowerCase()
+      : String(categoryOrScore || '').toLowerCase()
+
+  switch (key) {
+    case 'low':
+      return 'bg-risk-low text-risk-low-text border-border-subtle'
+    case 'moderate':
+      return 'bg-risk-moderate text-risk-moderate-text border-border-muted'
+    case 'elevated':
+      return 'bg-risk-high text-risk-high-text border-border-muted'
+    case 'high':
+    case 'very high':
+      return 'bg-risk-very-high text-risk-very-high-text border-risk-very-high'
+    default:
+      return 'risk-hatched border-risk-insufficient-stroke text-risk-insufficient-text'
+  }
 }
 
 function getNestedValue(obj, path) {

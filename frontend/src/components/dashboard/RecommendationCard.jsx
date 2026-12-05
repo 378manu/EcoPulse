@@ -12,10 +12,10 @@ const ICONS = {
 }
 
 const PRIORITY_STYLES = {
-  high: 'border-rose-soft text-rose bg-rose-soft',
-  moderate: 'border-amber-soft text-amber bg-amber-soft',
-  low: 'border-emerald-subtle text-emerald-soft bg-emerald-subtle',
-  info: 'border-border-soft text-muted-soft bg-surface-3',
+  high: 'border-risk-very-high text-risk-very-high-text bg-risk-very-high',
+  moderate: 'border-border-muted text-risk-moderate-text bg-risk-moderate',
+  low: 'border-border-subtle text-risk-low-text bg-risk-low',
+  info: 'border-border-muted text-text-primary bg-background',
 }
 
 export function RecommendationCard({ recommendation, className }) {
@@ -27,20 +27,20 @@ export function RecommendationCard({ recommendation, className }) {
   return (
     <article
       className={cn(
-        'group flex items-start gap-3 rounded-lg border border-border-soft bg-surface-2 p-4 hover:bg-surface-3 transition-colors',
+        'group flex items-start gap-3 rounded-xl border border-border-subtle bg-surface p-4 shadow-card hover:bg-surface-elevated transition-colors',
         className
       )}
     >
-      <div className="flex shrink-0 items-center justify-center w-9 h-9 rounded-lg border border-border-soft bg-surface-3 text-muted">
+      <div className="flex shrink-0 items-center justify-center w-9 h-9 rounded-lg border border-border-subtle bg-accent-light text-text-primary">
         <Icon className="w-4 h-4" />
       </div>
       <div className="flex-1 min-w-0 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-sm font-semibold text-mist">{recommendation.title}</h4>
+          <h4 className="text-sm font-semibold text-text-primary">{recommendation.title}</h4>
           {recommendation.priority && (
             <span
               className={cn(
-                'inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
+                'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider',
                 priorityStyle
               )}
             >
@@ -49,27 +49,27 @@ export function RecommendationCard({ recommendation, className }) {
           )}
         </div>
 
-        <p className="text-xs text-muted leading-relaxed">{bodyText}</p>
+        <p className="text-xs text-text-secondary leading-relaxed">{bodyText}</p>
 
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-[10px] text-muted-soft">
-          <span className="font-semibold text-emerald-soft uppercase tracking-wider">
+        <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-text-secondary">
+          <span className="font-semibold text-text-primary uppercase tracking-wider">
             {recommendation.category}
           </span>
           {recommendation.rule_id && (
-            <span className="font-mono rounded border border-border-soft bg-surface-3 px-1.5 py-0.5 text-mist-soft">
+            <span className="font-mono rounded border border-border-muted bg-background px-1.5 py-0.5 text-text-primary">
               Rule: {recommendation.rule_id}
             </span>
           )}
           {recommendation.adjustment_label && (
-            <span className="rounded border border-emerald-subtle bg-emerald-subtle px-1.5 py-0.5 text-emerald-soft font-medium">
+            <span className="rounded border border-border-subtle bg-accent-light px-2 py-0.5 text-text-primary font-medium">
               {recommendation.adjustment_label}
             </span>
           )}
         </div>
 
         {recommendation.threshold_triggered && (
-          <p className="text-[11px] text-muted-soft">
-            Trigger: <span className="text-mist-soft">{recommendation.threshold_triggered}</span>
+          <p className="text-[11px] text-text-secondary">
+            Trigger: <span className="text-text-primary font-medium">{recommendation.threshold_triggered}</span>
           </p>
         )}
       </div>
