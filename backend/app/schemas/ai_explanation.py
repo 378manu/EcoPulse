@@ -36,6 +36,7 @@ class ExplainRiskData(BaseModel):
     ai_available: bool
     explanation: Optional[str] = None
     message: str
+    error_category: Optional[str] = None
     validation_passed: bool = False
     rejected_reason: Optional[str] = None
     model: Optional[str] = None

@@ -23,6 +23,15 @@ logger = logging.getLogger(__name__)
 
 REQUIRED_ENDING = "This explanation is generated from EcoPulse data. It is not medical advice."
 
+
+class GeminiCallError(RuntimeError):
+    """Categorized Gemini API failure that never exposes secret credentials."""
+
+    def __init__(self, category: str, detail: str):
+        self.category = category
+        self.detail = detail
+        super().__init__(f"{category}: {detail}")
+
 SYSTEM_PROMPT = (
     "You are EcoPulse's plain-language environmental data explainer.\n"
     "STRICT RULES (never violate any):\n"
@@ -187,22 +196,66 @@ async def _call_gemini(
             "maxOutputTokens": 450,
         },
     }
-    async with httpx.AsyncClient(timeout=timeout) as client:
-        resp = await client.post(
-            url,
-            params={"key": api_key},
-            json=payload,
-        )
+    try:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            resp = await client.post(
+                url,
+                params={"key": api_key},
+                json=payload,
+            )
+    except httpx.TimeoutException as exc:
+        raise GeminiCallError(
+            "network error",
+            "Request to Gemini API timed out",
+        ) from exc
+    except httpx.RequestError as exc:
+        raise GeminiCallError(
+            "network error",
+            "Unable to connect to Gemini API",
+        ) from exc
+
     if resp.status_code >= 400:
-        raise RuntimeError(f"Gemini API HTTP {resp.status_code}")
+        err_msg = ""
+        try:
+            err_msg = str((resp.json().get("error") or {}).get("message") or "").lower()
+        except Exception:
+            err_msg = ""
+
+        if resp.status_code in (401, 403) or (
+            resp.status_code == 400 and ("api key" in err_msg or "api_key" in err_msg)
+        ):
+            raise GeminiCallError(
+                "auth error",
+                f"Gemini authentication rejected (HTTP {resp.status_code})",
+            )
+        if resp.status_code == 429 or "quota" in err_msg or "rate limit" in err_msg:
+            raise GeminiCallError(
+                "quota error",
+                f"Gemini quota or rate limit exceeded (HTTP {resp.status_code})",
+            )
+        if resp.status_code == 404:
+            raise GeminiCallError(
+                "model error",
+                f"Gemini model '{model}' unavailable (HTTP 404)",
+            )
+        if resp.status_code >= 500:
+            raise GeminiCallError(
+                "service error",
+                f"Gemini upstream service error (HTTP {resp.status_code})",
+            )
+        raise GeminiCallError(
+            "request error",
+            f"Gemini request failed (HTTP {resp.status_code})",
+        )
+
     data = resp.json()
     candidates = data.get("candidates") or []
     if not candidates:
-        raise RuntimeError("Gemini API returned no candidates")
+        raise GeminiCallError("empty response", "Gemini API returned no candidates")
     parts = (candidates[0].get("content") or {}).get("parts") or []
     text = "".join(str(p.get("text", "")) for p in parts).strip()
     if not text:
-        raise RuntimeError("Gemini API returned empty text")
+        raise GeminiCallError("empty response", "Gemini API returned empty text")
     return text
 
 
@@ -212,14 +265,15 @@ async def explain_environmental_risk(
     llm_caller=None,
 ) -> Dict[str, Any]:
     """Generate and validate a plain-language explanation for structured risk data."""
-    api_key = settings.gemini_api_key or os.environ.get("GEMINI_API_KEY")
+    api_key = (settings.gemini_api_key or os.environ.get("GEMINI_API_KEY") or "").strip() or None
     model = settings.gemini_model or os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash"
 
     if not api_key and llm_caller is None:
         return {
             "ai_available": False,
             "explanation": None,
-            "message": "AI explanation is unavailable (GEMINI_API_KEY not configured). Structured data is provided below.",
+            "message": "Explanation unavailable: GEMINI_API_KEY not configured. Structured data is provided below.",
+            "error_category": "API key not configured",
             "validation_passed": False,
             "rejected_reason": "API key not configured",
             "model": model,
@@ -230,14 +284,28 @@ async def explain_environmental_risk(
     try:
         caller = llm_caller or _call_gemini
         raw_text = await caller(api_key or "", model, structured_data)
-    except Exception as exc:
-        logger.warning("AI explanation generation failed: %s", exc)
+    except GeminiCallError as exc:
+        logger.warning("AI explanation generation failed (%s): %s", exc.category, exc.detail)
         return {
             "ai_available": False,
             "explanation": None,
-            "message": "AI explanation is currently unavailable. Please review the structured data below.",
+            "message": f"Explanation unavailable: {exc.category}. {exc.detail}. Structured data is provided below.",
+            "error_category": exc.category,
             "validation_passed": False,
-            "rejected_reason": str(exc),
+            "rejected_reason": exc.category,
+            "model": model,
+            "structured_data": structured_data,
+            "disclaimer": REQUIRED_ENDING,
+        }
+    except Exception:
+        logger.warning("AI explanation generation failed (service error)")
+        return {
+            "ai_available": False,
+            "explanation": None,
+            "message": "Explanation unavailable: service error. Please review the structured data below.",
+            "error_category": "service error",
+            "validation_passed": False,
+            "rejected_reason": "service error",
             "model": model,
             "structured_data": structured_data,
             "disclaimer": REQUIRED_ENDING,
@@ -249,7 +317,8 @@ async def explain_environmental_risk(
         return {
             "ai_available": False,
             "explanation": None,
-            "message": "AI explanation was withheld because it failed numeric/safety validation. Please review the structured data below.",
+            "message": "Explanation unavailable: validation error (LLM output rejected). Please review the structured data below.",
+            "error_category": "validation error",
             "validation_passed": False,
             "rejected_reason": reason,
             "model": model,
@@ -261,6 +330,7 @@ async def explain_environmental_risk(
         "ai_available": True,
         "explanation": raw_text.strip(),
         "message": "Validated plain-language explanation generated from backend data.",
+        "error_category": None,
         "validation_passed": True,
         "rejected_reason": None,
         "model": model,

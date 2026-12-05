@@ -129,7 +129,11 @@ export function ExplanationPage() {
                 <div className="rounded-lg border border-amber-soft bg-amber-soft p-4 space-y-2 text-xs text-amber">
                   <div className="flex items-center gap-2 font-semibold">
                     <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>Explanation unavailable.</span>
+                    <span>
+                      {explainResult.error_category || explainResult.rejected_reason
+                        ? `Explanation unavailable: ${explainResult.error_category || explainResult.rejected_reason}.`
+                        : 'Explanation unavailable.'}
+                    </span>
                   </div>
                   <p>{explainResult.message}</p>
                 </div>

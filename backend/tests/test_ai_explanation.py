@@ -8,14 +8,19 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
+from pathlib import Path
 from unittest.mock import patch
+
+import httpx
 
 repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, repo_root)
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from backend.app.main import create_app  # noqa: E402
+from backend.config import ENV_FILE, load_settings  # noqa: E402
+from backend.app.main import create_app, log_gemini_startup_status  # noqa: E402
 from backend.app.services.ai import (  # noqa: E402
     REQUIRED_ENDING,
     extract_allowed_numbers,
@@ -157,11 +162,85 @@ def test_explain_endpoint_handles_missing_key_and_llm_responses():
     check("openapi includes /api/v1/environmental-risk/explain", "/api/v1/environmental-risk/explain" in openapi.json()["paths"])
 
 
+def test_config_loads_gemini_key_from_env_file_regardless_of_cwd():
+    check("ENV_FILE resolves to backend/.env", ENV_FILE == Path(repo_root) / "backend" / ".env")
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_env = Path(tmp_dir) / ".env"
+        tmp_env.write_text(
+            "DATABASE_URL=postgresql+psycopg://postgres:test@localhost:5432/test_db\n"
+            "GEMINI_API_KEY=dummy-test-key-from-env\n",
+            encoding="utf-8",
+        )
+        old_cwd = os.getcwd()
+        try:
+            os.chdir(tmp_dir)
+            with patch.dict(os.environ, {}, clear=False):
+                os.environ.pop("GEMINI_API_KEY", None)
+                loaded = load_settings(env_file=tmp_env)
+        finally:
+            os.chdir(old_cwd)
+    check("load_settings reads GEMINI_API_KEY from explicit .env path", loaded.gemini_api_key == "dummy-test-key-from-env")
+
+
+def test_explain_error_categorization_and_no_secret_leak():
+    app = create_app()
+    client = TestClient(app, raise_server_exceptions=False)
+    fake_secret = "SECRET-DO-NOT-LEAK-KEY"
+
+    class _FakeResp:
+        def __init__(self, status_code: int, payload: dict):
+            self.status_code = status_code
+            self._payload = payload
+
+        def json(self):
+            return self._payload
+
+    class _FakeAsyncClient:
+        def __init__(self, response=None, exc=None):
+            self._response = response
+            self._exc = exc
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def post(self, *args, **kwargs):
+            if self._exc is not None:
+                raise self._exc
+            return self._response
+
+    cases = [
+        ("auth error", _FakeResp(401, {"error": {"message": "API key not valid"}}), None),
+        ("quota error", _FakeResp(429, {"error": {"message": "Quota exceeded"}}), None),
+        ("network error", None, httpx.ConnectError(f"Failed calling ?key={fake_secret}")),
+    ]
+    for expected_cat, fake_resp, fake_exc in cases:
+        with patch("backend.app.services.ai.explainer.settings.gemini_api_key", fake_secret), patch(
+            "backend.app.services.ai.explainer.httpx.AsyncClient",
+            return_value=_FakeAsyncClient(response=fake_resp, exc=fake_exc),
+        ):
+            resp = client.post("/api/v1/environmental-risk/explain", json=SAMPLE_INPUT)
+        body = resp.json()["data"]
+        check(f"{expected_cat} -> ai_available False", body["ai_available"] is False)
+        check(f"{expected_cat} -> error_category matches", body["error_category"] == expected_cat)
+        check(f"{expected_cat} -> no API key leaked", fake_secret not in str(body))
+
+    with patch("backend.app.main.settings.gemini_api_key", None), patch.dict(os.environ, {}, clear=False):
+        os.environ.pop("GEMINI_API_KEY", None)
+        check("startup status reports missing", log_gemini_startup_status() == "Gemini key: missing")
+    with patch("backend.app.main.settings.gemini_api_key", "dummy"):
+        check("startup status reports loaded", log_gemini_startup_status() == "Gemini key: loaded")
+
+
 def main() -> bool:
     test_validator_accepts_faithful_explanation()
     test_validator_rejects_hallucinated_numbers()
     test_validator_rejects_missing_disclaimer_and_medical_claims()
     test_explain_endpoint_handles_missing_key_and_llm_responses()
+    test_config_loads_gemini_key_from_env_file_regardless_of_cwd()
+    test_explain_error_categorization_and_no_secret_leak()
     print(f"\n{passed} passed, {failed} failed out of {passed + failed}")
     return failed == 0
 
