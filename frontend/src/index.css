@@ -45,6 +45,20 @@
   --shadow-elevated-token: 0 20px 25px -5px rgb(64 91 56 / 0.15), 0 8px 10px -6px rgb(64 91 56 / 0.08);
   --backdrop-overlay: rgba(64, 91, 56, 0.28);
   --map-attribution-bg: rgba(254, 253, 247, 0.85);
+
+  /* Inverted Results Panel Tokens — Dark Panel (when page is LIGHT) */
+  --panel-bg: #101A13;
+  --panel-surface: #18271E;
+  --panel-border: #334D2E;
+  --panel-border-muted: #263B23;
+  --panel-text: #FEFDF7;         /* 17.48:1 on #101A13, 15.29:1 on #18271E */
+  --panel-text-muted: #C8D9C0;   /* 11.99:1 on #101A13, 10.49:1 on #18271E */
+  --panel-badge-bg: #2A3F25;
+  --panel-badge-text: #FAF6EA;   /* 10.58:1 on #2A3F25 */
+  --panel-accent-icon: #A2C879;  /* icon-only on #101A13 */
+  --panel-check-bg: #2A3F25;
+  --panel-check-text: #DDEB9D;   /* 8.96:1 on #2A3F25 */
+  --panel-hover-bg: #243922;
 }
 
 .dark,
@@ -84,6 +98,56 @@
   --shadow-elevated-token: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.45);
   --backdrop-overlay: rgba(0, 0, 0, 0.55);
   --map-attribution-bg: rgba(11, 18, 14, 0.75);
+
+  /* Inverted Results Panel Tokens — Light Panel (when page is DARK) */
+  --panel-bg: #FEFDF7;
+  --panel-surface: #FAF6EA;
+  --panel-border: #DDEB9D;
+  --panel-border-muted: #D5D1C2;
+  --panel-text: #405B38;         /* 7.44:1 on #FEFDF7, 7.01:1 on #FAF6EA */
+  --panel-text-muted: #5F7546;   /* 5.00:1 on #FEFDF7, 4.72:1 on #FAF6EA (WCAG AA) */
+  --panel-badge-bg: #DDEB9D;
+  --panel-badge-text: #405B38;   /* 5.93:1 on #DDEB9D */
+  --panel-accent-icon: #405B38;  /* crisp deep sage icon on #FEFDF7 */
+  --panel-check-bg: #DDEB9D;
+  --panel-check-text: #405B38;   /* 5.93:1 on #DDEB9D */
+  --panel-hover-bg: #DDEB9D;
+}
+
+/* Scope inverted risk pill variables inside the Check my area results panel */
+.results-panel-inverted {
+  --risk-low: #2A3F25;
+  --risk-low-text: #E3EFE8;
+  --risk-moderate: #4A401F;
+  --risk-moderate-text: #FAF6EA;
+  --risk-high: #573B23;
+  --risk-high-text: #FAF6EA;
+  --risk-very-high: #7C382B;
+  --risk-very-high-alt: #C26D54;
+  --risk-very-high-text: #FEFDF7;
+  --risk-very-high-tint: #3D201A;
+  --risk-very-high-tint-text: #FEFDF7;
+  --risk-insufficient: #2B332C;
+  --risk-insufficient-stroke: #9FB6A6;
+  --risk-insufficient-text: #E3EFE8;
+}
+
+.dark .results-panel-inverted,
+[data-theme="dark"] .results-panel-inverted {
+  --risk-low: #DDEB9D;
+  --risk-low-text: #405B38;
+  --risk-moderate: #EEDB95;
+  --risk-moderate-text: #405B38;
+  --risk-high: #EBC899;
+  --risk-high-text: #405B38;
+  --risk-very-high: #9C4E3B;
+  --risk-very-high-alt: #C26D54;
+  --risk-very-high-text: #FEFDF7;
+  --risk-very-high-tint: #F3DDD6;
+  --risk-very-high-tint-text: #405B38;
+  --risk-insufficient: #E6E1D3;
+  --risk-insufficient-stroke: #5F7546;
+  --risk-insufficient-text: #405B38;
 }
 
 @theme {
@@ -101,6 +165,20 @@
   --color-text-secondary: var(--text-secondary);
   --color-border-subtle: var(--border-subtle);
   --color-border-muted: var(--border-muted);
+
+  /* Inverted Results Panel Theme Tokens */
+  --color-panel-bg: var(--panel-bg);
+  --color-panel-surface: var(--panel-surface);
+  --color-panel-border: var(--panel-border);
+  --color-panel-border-muted: var(--panel-border-muted);
+  --color-panel-text: var(--panel-text);
+  --color-panel-text-muted: var(--panel-text-muted);
+  --color-panel-badge-bg: var(--panel-badge-bg);
+  --color-panel-badge-text: var(--panel-badge-text);
+  --color-panel-accent-icon: var(--panel-accent-icon);
+  --color-panel-check-bg: var(--panel-check-bg);
+  --color-panel-check-text: var(--panel-check-text);
+  --color-panel-hover-bg: var(--panel-hover-bg);
 
   /* Muted Risk Scale Tokens */
   --color-risk-low: var(--risk-low);

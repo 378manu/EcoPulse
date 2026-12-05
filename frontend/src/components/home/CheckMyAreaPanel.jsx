@@ -59,13 +59,13 @@ function formatMetricValue(metric) {
 
 function UnavailableNotice({ onRetry }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-muted bg-background p-4 text-base text-text-primary">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-panel-border-muted bg-panel-surface p-4 text-base text-panel-text">
       <span>This part is unavailable right now. Try again.</span>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-text-primary bg-transparent px-4 py-2 text-sm font-medium text-text-primary hover:bg-accent-light transition-colors cursor-pointer"
+          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg border border-panel-text bg-transparent px-4 py-2 text-sm font-medium text-panel-text hover:bg-panel-hover-bg transition-colors cursor-pointer"
         >
           <RefreshCw className="w-4 h-4" />
           Try again
@@ -81,25 +81,25 @@ function MetricCard({ label, subLabel, metric, extraText = null }) {
   const checkedAt = formatCheckedTime(metric?.timestamp)
 
   return (
-    <div className="rounded-xl border border-border-subtle bg-background p-4 flex flex-col justify-between gap-3">
+    <div className="rounded-xl border border-panel-border bg-panel-surface p-4 flex flex-col justify-between gap-3">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h4 className="text-base font-semibold text-text-primary">{label}</h4>
-          {subLabel && <p className="text-xs text-text-secondary">{subLabel}</p>}
+          <h4 className="text-base font-semibold text-panel-text">{label}</h4>
+          {subLabel && <p className="text-xs text-panel-text-muted">{subLabel}</p>}
         </div>
-        <span className="inline-flex items-center rounded-full border border-border-subtle bg-accent-light px-2.5 py-0.5 text-xs font-medium text-text-primary shrink-0">
+        <span className="inline-flex items-center rounded-full border border-panel-border bg-panel-badge-bg px-2.5 py-0.5 text-xs font-medium text-panel-badge-text shrink-0">
           {badge}
         </span>
       </div>
 
       <div className="flex items-baseline gap-1.5">
-        <span className="text-2xl font-bold text-text-primary">{text}</span>
-        {unit && <span className="text-base text-text-secondary">{unit}</span>}
+        <span className="text-2xl font-bold text-panel-text">{text}</span>
+        {unit && <span className="text-base text-panel-text-muted">{unit}</span>}
       </div>
 
-      <div className="space-y-1 border-t border-border-muted pt-2">
-        {extraText && <p className="text-sm text-text-primary">{extraText}</p>}
-        <p className="text-xs text-text-secondary">Checked: {checkedAt}</p>
+      <div className="space-y-1 border-t border-panel-border-muted pt-2">
+        {extraText && <p className="text-sm text-panel-text">{extraText}</p>}
+        <p className="text-xs text-panel-text-muted">Checked: {checkedAt}</p>
       </div>
     </div>
   )
@@ -200,21 +200,21 @@ export function CheckMyAreaPanel({
       {isLoading && (
         <div
           role="status"
-          className="flex items-center gap-3 rounded-xl border border-border-subtle bg-surface p-5 text-base font-medium text-text-primary shadow-card"
+          className="results-panel-inverted flex items-center gap-3 rounded-xl border border-panel-border bg-panel-bg p-5 text-base font-medium text-panel-text shadow-panel"
         >
-          <Loader2 className="w-5 h-5 animate-spin text-text-primary shrink-0" />
+          <Loader2 className="w-5 h-5 animate-spin text-panel-text shrink-0" />
           <span>Checking the air and weather around you...</span>
         </div>
       )}
 
       {phase === 'done' && results && (
-        <div className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 shadow-card space-y-6">
+        <div className="results-panel-inverted rounded-2xl border border-panel-border bg-panel-bg p-5 sm:p-6 text-panel-text shadow-panel space-y-6">
           {/* Top retry row */}
           <div className="flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] w-full sm:w-auto rounded-lg border border-text-primary bg-transparent px-4 py-2 text-base font-medium text-text-primary hover:bg-accent-light transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] w-full sm:w-auto rounded-lg border border-panel-text bg-transparent px-4 py-2 text-base font-medium text-panel-text hover:bg-panel-hover-bg transition-colors cursor-pointer"
             >
               <RefreshCw className="w-4 h-4" />
               Try again
@@ -222,19 +222,19 @@ export function CheckMyAreaPanel({
           </div>
 
           {/* 1. Where you are */}
-          <section aria-labelledby="check-where-heading" className="space-y-2 border-b border-border-subtle pb-5">
-            <h2 id="check-where-heading" className="text-xl font-bold text-text-primary">
+          <section aria-labelledby="check-where-heading" className="space-y-2 border-b border-panel-border pb-5">
+            <h2 id="check-where-heading" className="text-xl font-bold text-panel-text">
               Where you are
             </h2>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="inline-flex items-center gap-2 text-base text-text-primary font-medium">
-                <MapPin className="w-4 h-4 text-accent-green shrink-0" />
+              <p className="inline-flex items-center gap-2 text-base text-panel-text font-medium">
+                <MapPin className="w-4 h-4 text-panel-accent-icon shrink-0" />
                 <span>{displayPlace}</span>
               </p>
               <button
                 type="button"
                 onClick={() => setShowPicker((prev) => !prev)}
-                className="inline-flex items-center justify-center min-h-[44px] w-full sm:w-auto rounded-lg border border-text-primary bg-transparent px-4 py-2 text-base font-medium text-text-primary hover:bg-accent-light transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center min-h-[44px] w-full sm:w-auto rounded-lg border border-panel-text bg-transparent px-4 py-2 text-base font-medium text-panel-text hover:bg-panel-hover-bg transition-colors cursor-pointer"
               >
                 Change location
               </button>
@@ -242,16 +242,16 @@ export function CheckMyAreaPanel({
           </section>
 
           {/* 2. Your area today */}
-          <section aria-labelledby="check-today-heading" className="space-y-3 border-b border-border-subtle pb-5">
-            <h2 id="check-today-heading" className="text-xl font-bold text-text-primary">
+          <section aria-labelledby="check-today-heading" className="space-y-3 border-b border-panel-border pb-5">
+            <h2 id="check-today-heading" className="text-xl font-bold text-panel-text">
               Your area today
             </h2>
             {bothCsiFailed ? (
               <UnavailableNotice onRetry={onRetry} />
             ) : csiAvailable ? (
-              <div className="rounded-xl border border-border-subtle bg-background p-4 space-y-2">
+              <div className="rounded-xl border border-panel-border bg-panel-surface p-4 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-lg font-semibold text-text-primary">{csiPlainLabel}</p>
+                  <p className="text-lg font-semibold text-panel-text">{csiPlainLabel}</p>
                   <span
                     className={cn(
                       'inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold',
@@ -261,22 +261,22 @@ export function CheckMyAreaPanel({
                     {csiObj.category || `${Number(csiObj.csi).toFixed(0)} / 100`}
                   </span>
                 </div>
-                <p className="text-xs text-text-secondary">
+                <p className="text-xs text-panel-text-muted">
                   Prototype index. Not a medical score. (Score: {Number(csiObj.csi).toFixed(1)} / 100 · CSI)
                 </p>
               </div>
             ) : (
-              <div className="rounded-xl border border-border-muted bg-background p-4 space-y-2">
-                <p className="text-base font-semibold text-text-primary">
+              <div className="rounded-xl border border-panel-border-muted bg-panel-surface p-4 space-y-2">
+                <p className="text-base font-semibold text-panel-text">
                   We cannot give an overall score right now
                 </p>
-                <p className="text-base text-text-primary">
+                <p className="text-base text-panel-text">
                   {csiObj?.reason ||
                     (csiObj?.missing_components?.length
                       ? `Missing information for: ${csiObj.missing_components.join(', ')}.`
                       : 'Some local air or heat measurements are missing right now.')}
                 </p>
-                <p className="text-xs text-text-secondary">
+                <p className="text-xs text-panel-text-muted">
                   Prototype index. Not a medical score.
                 </p>
               </div>
@@ -284,8 +284,8 @@ export function CheckMyAreaPanel({
           </section>
 
           {/* 3. What you should do */}
-          <section aria-labelledby="check-do-heading" className="space-y-3 border-b border-border-subtle pb-5">
-            <h2 id="check-do-heading" className="text-xl font-bold text-text-primary">
+          <section aria-labelledby="check-do-heading" className="space-y-3 border-b border-panel-border pb-5">
+            <h2 id="check-do-heading" className="text-xl font-bold text-panel-text">
               What you should do
             </h2>
             {recState?.status === 'error' ? (
@@ -295,17 +295,17 @@ export function CheckMyAreaPanel({
                 {recommendationsList.map((rec) => (
                   <li
                     key={rec.rule_id || rec.rule_name || rec.title}
-                    className="flex items-start gap-3 rounded-xl border border-border-subtle bg-background p-4"
+                    className="flex items-start gap-3 rounded-xl border border-panel-border bg-panel-surface p-4"
                   >
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-light text-text-primary">
-                      <Check className="w-4 h-4" />
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-panel-border bg-panel-check-bg text-panel-check-text">
+                      <Check className="w-4 h-4 stroke-[2.5]" />
                     </span>
                     <div className="space-y-1">
-                      <p className="text-base text-text-primary leading-relaxed">
+                      <p className="text-base text-panel-text leading-relaxed">
                         {rec.action || rec.title}
                       </p>
                       {(rec.rule_name || rec.rule_id) && (
-                        <p className="text-xs text-text-secondary">
+                        <p className="text-xs text-panel-text-muted">
                           {rec.rule_name || rec.rule_id}
                         </p>
                       )}
@@ -314,15 +314,15 @@ export function CheckMyAreaPanel({
                 ))}
               </ul>
             ) : (
-              <p className="text-base text-text-primary">
+              <p className="text-base text-panel-text">
                 No extra precautions needed for current conditions.
               </p>
             )}
           </section>
 
           {/* 4. The air and heat */}
-          <section aria-labelledby="check-air-heat-heading" className="space-y-3 border-b border-border-subtle pb-5">
-            <h2 id="check-air-heat-heading" className="text-xl font-bold text-text-primary">
+          <section aria-labelledby="check-air-heat-heading" className="space-y-3 border-b border-panel-border pb-5">
+            <h2 id="check-air-heat-heading" className="text-xl font-bold text-panel-text">
               The air and heat
             </h2>
             {monitoringState?.status === 'error' ? (
@@ -353,27 +353,27 @@ export function CheckMyAreaPanel({
 
           {/* 5. Quick explanation */}
           <section aria-labelledby="check-explain-heading" className="space-y-3">
-            <h2 id="check-explain-heading" className="text-xl font-bold text-text-primary">
+            <h2 id="check-explain-heading" className="text-xl font-bold text-panel-text">
               Quick explanation
             </h2>
             {explanationText ? (
-              <div className="rounded-xl border border-border-subtle bg-background p-4 space-y-2">
-                <p className="text-xs font-semibold text-text-secondary">
+              <div className="rounded-xl border border-panel-border bg-panel-surface p-4 space-y-2">
+                <p className="text-xs font-semibold text-panel-text-muted">
                   Generated from EcoPulse data.
                 </p>
-                <p className="text-base text-text-primary leading-relaxed whitespace-pre-line">
+                <p className="text-base text-panel-text leading-relaxed whitespace-pre-line">
                   {explanationText}
                 </p>
               </div>
             ) : (
-              <p className="text-base text-text-primary rounded-xl border border-border-muted bg-background p-4">
+              <p className="text-base text-panel-text rounded-xl border border-panel-border-muted bg-panel-surface p-4">
                 Explanation unavailable right now
               </p>
             )}
           </section>
 
           {/* 6. Footer note */}
-          <p className="text-base text-text-primary border-t border-border-subtle pt-4">
+          <p className="text-base text-panel-text border-t border-panel-border pt-4">
             This is general information, not medical advice.
           </p>
         </div>
