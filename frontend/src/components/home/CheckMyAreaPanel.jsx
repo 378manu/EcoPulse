@@ -122,7 +122,13 @@ export function CheckMyAreaPanel({
     return null
   }
 
-  const activePlace = checkedLocation || currentLocation
+  const sameGeoCoords =
+    checkedLocation?.source === 'geolocation' &&
+    currentLocation?.source === 'geolocation' &&
+    checkedLocation?.lat === currentLocation?.lat &&
+    checkedLocation?.lng === currentLocation?.lng
+
+  const activePlace = sameGeoCoords ? currentLocation : checkedLocation || currentLocation
   const displayPlace =
     activePlace?.exactAddress ||
     [activePlace?.name, activePlace?.district].filter(Boolean).join(', ') ||
