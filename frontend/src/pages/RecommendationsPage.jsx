@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { ShieldCheck, RefreshCw, AlertCircle, Sparkles } from 'lucide-react'
+import { ShieldCheck, RefreshCw, AlertCircle } from 'lucide-react'
 import { SectionTitle } from '@/components/common/SectionTitle'
 import { Card } from '@/components/common/Card'
 import { LocationBar } from '@/components/common/LocationBar'
@@ -8,8 +8,7 @@ import { ErrorState } from '@/components/common/ErrorState'
 import { EmptyState } from '@/components/common/EmptyState'
 import { RecommendationCard } from '@/components/dashboard/RecommendationCard'
 import { useMonitoringContext } from '@/hooks/monitoringContext'
-import { useProfileContext } from '@/hooks/profileContext'
-import { evaluateGuidance, evaluateRecommendations } from '@/lib/monitoringService'
+import { evaluateRecommendations } from '@/lib/monitoringService'
 
 export function RecommendationsPage() {
   const {
@@ -19,10 +18,8 @@ export function RecommendationsPage() {
     isStale,
     refresh: refreshMonitoring,
   } = useMonitoringContext()
-  const { profile } = useProfileContext()
 
   const [evalState, setEvalState] = useState({ key: null, data: null, error: null })
-  const [guidanceState, setGuidanceState] = useState({ key: null, data: null, error: null })
   const [retryTick, setRetryTick] = useState(0)
 
   const requestPayload = useMemo(() => {
@@ -45,11 +42,6 @@ export function RecommendationsPage() {
   const activeKey = monitoring
     ? `${monitoring.latitude},${monitoring.longitude},${monitoring.retrieved_at}#${retryTick}`
     : null
-
-  const guidanceKey =
-    activeKey && profile?.id
-      ? `${activeKey}:profile=${profile.id}:${profile.updated_at || ''}`
-      : null
 
   useEffect(() => {
     if (!requestPayload || !activeKey) return
@@ -76,39 +68,9 @@ export function RecommendationsPage() {
     }
   }, [requestPayload, activeKey])
 
-  useEffect(() => {
-    if (!requestPayload || !guidanceKey || !profile?.id) return
-    const controller = new AbortController()
-    let active = true
-    evaluateGuidance({ ...requestPayload, profile_id: profile.id }, { signal: controller.signal })
-      .then((res) => {
-        if (active) setGuidanceState({ key: guidanceKey, data: res, error: null })
-      })
-      .catch((err) => {
-        if (!active || err?.name === 'CanceledError' || err?.name === 'AbortError') return
-        setGuidanceState({
-          key: guidanceKey,
-          data: null,
-          error:
-            err?.response?.data?.error ||
-            err?.response?.data?.detail ||
-            err?.message ||
-            'Unable to load tailored guidance.',
-        })
-      })
-    return () => {
-      active = false
-      controller.abort()
-    }
-  }, [requestPayload, guidanceKey, profile?.id])
-
   const evalLoading = Boolean(activeKey) && evalState.key !== activeKey
   const evalData = evalState.key === activeKey ? evalState.data : null
   const evalError = evalState.key === activeKey ? evalState.error : null
-
-  const guidanceLoading = Boolean(guidanceKey) && guidanceState.key !== guidanceKey
-  const guidanceData = guidanceKey && guidanceState.key === guidanceKey ? guidanceState.data : null
-  const guidanceError = guidanceKey && guidanceState.key === guidanceKey ? guidanceState.error : null
 
   const loading = monitoringLoading || evalLoading
   const error = monitoringError || evalError
@@ -118,8 +80,8 @@ export function RecommendationsPage() {
   return (
     <div className="space-y-6">
       <SectionTitle
-        title="Smart Recommendation Engine"
-        subtitle="Feature 7 · One coordinated rule-based action list from current conditions"
+        title="General precautions"
+        subtitle="Feature 7 · Fixed rule-based precautions derived strictly from current environmental data"
         action={
           <button
             type="button"
@@ -137,52 +99,6 @@ export function RecommendationsPage() {
 
       {isStale && <StaleDataBanner timestamp={monitoring?.retrieved_at} />}
 
-      {profile?.id && !monitoringLoading && !monitoringError && requestPayload && (
-        <section aria-labelledby="tailored-guidance-heading" className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2
-              id="tailored-guidance-heading"
-              className="flex items-center gap-2 text-sm font-semibold text-emerald-soft"
-            >
-              <Sparkles className="w-4 h-4" />
-              Tailored for you
-            </h2>
-            {profile.nickname && (
-              <span className="text-xs text-muted-soft">Preferences for {profile.nickname}</span>
-            )}
-          </div>
-
-          <p className="text-xs text-amber rounded-lg border border-amber-soft/50 bg-surface-2 px-3 py-2">
-            General environmental guidance based on current environmental conditions and your optional
-            preferences. Not medical advice.
-          </p>
-
-          {guidanceLoading ? (
-            <SkeletonLoader rows={2} />
-          ) : guidanceError ? (
-            <Card padded>
-              <ErrorState
-                title="Tailored guidance unavailable"
-                description={guidanceError}
-                onRetry={() => setRetryTick((t) => t + 1)}
-              />
-            </Card>
-          ) : guidanceData?.guidance?.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {guidanceData.guidance.map((item) => (
-                <RecommendationCard
-                  key={`guidance-${item.rule_id}`}
-                  recommendation={{
-                    ...item,
-                    action: item.message,
-                  }}
-                />
-              ))}
-            </div>
-          ) : null}
-        </section>
-      )}
-
       {loading ? (
         <SkeletonLoader rows={3} />
       ) : error ? (
@@ -197,7 +113,7 @@ export function RecommendationsPage() {
         <Card padded>
           <EmptyState
             icon={AlertCircle}
-            title="Environmental data is unavailable"
+            title="Data unavailable."
             description="Recommendations cannot be evaluated until location conditions are loaded."
           />
         </Card>
@@ -206,13 +122,13 @@ export function RecommendationsPage() {
           {missingParams.length === 0 ? (
             <EmptyState
               icon={ShieldCheck}
-              title="No precautions needed for current conditions"
+              title="No precautions needed"
               description="All expected weather and air-quality parameters are present and below configured thresholds."
             />
           ) : (
             <EmptyState
               icon={AlertCircle}
-              title="Environmental data is unavailable"
+              title="Data unavailable."
               description={`Missing inputs: ${missingParams.join(', ')}.`}
             />
           )}

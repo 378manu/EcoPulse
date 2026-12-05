@@ -1,6 +1,6 @@
-"""Deterministic rule-based Smart Recommendation Engine."""
+"""General Recommendation Engine (Feature 7)."""
 
-from .engine import (
+from .rules import (
     RECOMMENDATION_CONFIG_PATH,
     evaluate_recommendations,
     load_recommendation_config,

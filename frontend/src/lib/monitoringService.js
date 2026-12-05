@@ -35,7 +35,7 @@ export async function fetchLatestStoredMonitoring(latitude, longitude, { radiusK
  * Evaluate deterministic recommendation rules directly on the backend.
  */
 export async function evaluateRecommendations(payload, { signal } = {}) {
-  const { data } = await api.post(`${API_PREFIX}/recommendations/evaluate`, payload, { signal })
+  const { data } = await api.post(`${API_PREFIX}/recommendations`, payload, { signal })
   return data?.data ?? null
 }
 
