@@ -554,7 +554,7 @@ export function EnvironmentalMap({
         )}
       </MapContainer>
 
-      <div className="absolute top-3 left-3 z-[400] flex flex-col gap-2">
+      <div className="absolute top-3 left-14 z-[400] flex flex-col gap-2">
         <div className="flex items-center gap-2 bg-surface/90 backdrop-blur-sm px-3 py-2 rounded border border-border shadow-lg">
           <span className="text-xs font-medium text-mist">Risk Layer:</span>
           <select

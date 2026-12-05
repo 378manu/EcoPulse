@@ -52,7 +52,7 @@ export function Topbar({ title, subtitle }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-soft bg-surface/80 backdrop-blur-md supports-[backdrop-filter]:bg-surface/60">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 pl-14 sm:px-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 pl-14 lg:px-6">
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h1 className="text-sm font-semibold text-mist">{title}</h1>
