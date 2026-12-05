@@ -33,10 +33,12 @@ frontend/dist-ssr/
 .vscode/*
 !.vscode/extensions.json
 .idea/
+.kilo/
 .DS_Store
 *.swp
 *.swo
 *.tmp
 *.log
+*.zip
 npm-debug.log*
 
