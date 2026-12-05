@@ -19,7 +19,7 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from backend.app.models import EnvironmentalObservation, Location
@@ -158,8 +158,10 @@ def aggregate_observations(
     if center_lat is not None and center_lng is not None and radius_km is not None:
         point_geog = func.ST_SetSRID(func.ST_MakePoint(center_lng, center_lat), 4326)
         stmt = stmt.where(
-            Location.geom.is_not(None),
-            func.ST_DWithin(Location.geom, point_geog, float(radius_km) * 1000.0),
+            or_(
+                Location.geom.is_(None),
+                func.ST_DWithin(Location.geom, point_geog, float(radius_km) * 1000.0),
+            )
         )
 
     if hours_back is not None:

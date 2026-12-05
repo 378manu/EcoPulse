@@ -86,8 +86,7 @@ def cell_to_boundary(cell: str) -> list[list[float]]:
         cell: H3 cell index string.
 
     Returns:
-        List of ``[latitude, longitude]`` vertex pairs forming a closed
-        polygon (the first and last vertices are identical).
+        List of ``(latitude, longitude)`` vertex pairs outlining the hexagon.
 
     Raises:
         ValueError: If the cell index is invalid.
@@ -106,8 +105,8 @@ def cell_to_geojson(cell: str) -> dict:
 
     Returns:
         A GeoJSON ``Feature`` with a ``Polygon`` geometry containing the
-        cell boundary plus ``properties`` including the H3 index and centre
-        coordinates.
+        closed ``[lng, lat]`` boundary ring plus ``properties`` including
+        the H3 index and centre coordinates.
 
     Raises:
         ValueError: If the cell index is invalid.
@@ -118,8 +117,10 @@ def cell_to_geojson(cell: str) -> dict:
     lat, lng = cell_to_latlng(cell)
     boundary = cell_to_boundary(cell)
 
-    # GeoJSON coordinates are [longitude, latitude] rings.
-    ring = [[lng, lat] for lat, lng in boundary]
+    # GeoJSON coordinates are closed [longitude, latitude] rings (RFC 7946).
+    ring = [[v_lng, v_lat] for v_lat, v_lng in boundary]
+    if ring and ring[0] != ring[-1]:
+        ring.append(list(ring[0]))
     return {
         "type": "Feature",
         "geometry": {

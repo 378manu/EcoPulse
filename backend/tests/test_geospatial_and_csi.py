@@ -23,7 +23,12 @@ from backend.app.services.aggregation import CellAggregation  # noqa: E402
 from backend.app.services.geospatial.cell_service import (  # noqa: E402
     build_nearby_cell_risk_data,
 )
-from backend.app.services.geospatial.h3_service import latlng_to_cell  # noqa: E402
+from backend.app.services.geospatial.h3_service import (  # noqa: E402
+    cell_to_geojson,
+    cell_to_latlng,
+    get_resolution,
+    latlng_to_cell,
+)
 from backend.app.services.risk.compound_stress import (  # noqa: E402
     CSI_LABEL,
     METHODOLOGY_VERSION,
@@ -185,12 +190,30 @@ def test_geojson_endpoint_and_swagger():
     check("openapi documents /api/v1/geospatial/cells/geojson", "/api/v1/geospatial/cells/geojson" in paths)
 
 
+def test_h3_latlng_order_and_geojson_coords():
+    lat, lng = 12.9716, 77.5946
+    cell = latlng_to_cell(lat, lng, 7)
+    check("known location resolves to res 7", get_resolution(cell) == 7)
+    c_lat, c_lng = cell_to_latlng(cell)
+    check("cell_to_latlng returns (lat~12.97, lng~77.59)", 12.0 < c_lat < 14.0 and 77.0 < c_lng < 78.5)
+
+    feature = cell_to_geojson(cell)
+    ring = feature["geometry"]["coordinates"][0]
+    check("GeoJSON feature is Polygon", feature["geometry"]["type"] == "Polygon")
+    check("GeoJSON ring is closed (7 vertices, first == last)", len(ring) == 7 and ring[0] == ring[-1])
+    check(
+        "GeoJSON polygon vertices are [lng, lat] order",
+        all(77.0 < pt[0] < 78.5 and 12.0 < pt[1] < 14.0 for pt in ring),
+    )
+
+
 def main() -> bool:
     test_risk_thresholds_config_loaded()
     test_csi_known_inputs_and_expected_outputs()
     test_csi_null_when_component_missing()
     test_build_nearby_cells_marks_empty_as_insufficient_data()
     test_geojson_endpoint_and_swagger()
+    test_h3_latlng_order_and_geojson_coords()
     print(f"\n{passed} passed, {failed} failed out of {passed + failed}")
     return failed == 0
 

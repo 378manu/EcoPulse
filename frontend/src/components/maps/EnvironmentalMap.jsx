@@ -273,16 +273,40 @@ function Legend({ riskMetric }) {
   )
 }
 
-function MapViewport({ center, zoom, recenterKey }) {
+function MapViewport({ center, zoom, recenterKey, features }) {
   const map = useMap()
   const lat = Number(center?.[0])
   const lng = Number(center?.[1])
+  const boundsKey = useMemo(
+    () => (features || []).map((f) => f?.properties?.h3_index || '').join(','),
+    [features]
+  )
 
   useEffect(() => {
+    if (Array.isArray(features) && features.length > 0) {
+      const coords = []
+      for (const f of features) {
+        const ring = f?.geometry?.coordinates?.[0]
+        if (!Array.isArray(ring)) continue
+        for (const pt of ring) {
+          if (Array.isArray(pt) && pt.length >= 2) {
+            const pLng = Number(pt[0])
+            const pLat = Number(pt[1])
+            if (Number.isFinite(pLat) && Number.isFinite(pLng)) {
+              coords.push([pLat, pLng])
+            }
+          }
+        }
+      }
+      if (coords.length > 0) {
+        map.fitBounds(coords, { padding: [24, 24], maxZoom: 13, animate: false })
+        return
+      }
+    }
     if (Number.isFinite(lat) && Number.isFinite(lng)) {
       map.setView([lat, lng], zoom, { animate: false })
     }
-  }, [lat, lng, map, zoom, recenterKey])
+  }, [boundsKey, features, lat, lng, map, zoom, recenterKey])
 
   return null
 }
@@ -479,7 +503,7 @@ export function EnvironmentalMap({
     return [12.9716, 77.5946]
   }, [center])
 
-  const geoJsonKey = `${riskMetric}-${latitude}-${longitude}-${validFeatures.length}-${selectedCells.join(',')}`
+  const geoJsonKey = `${riskMetric}-${latitude}-${longitude}-${kRing}-${hoursBack}-${reloadTick}-${validFeatures.length}-${selectedCells.join(',')}`
 
   if (loading && validFeatures.length === 0) {
     return (
@@ -511,7 +535,7 @@ export function EnvironmentalMap({
         scrollWheelZoom={false}
         aria-label="Environmental risk map with H3 hexagonal overlay"
       >
-        <MapViewport center={safeCenter} zoom={zoom} recenterKey={recenterKey} />
+        <MapViewport center={safeCenter} zoom={zoom} recenterKey={recenterKey} features={validFeatures} />
         <TileLayer
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'

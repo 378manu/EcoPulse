@@ -24,7 +24,7 @@ export function RiskMapPage() {
         center={[location.lat, location.lng]}
         latitude={location.lat}
         longitude={location.lng}
-        kRing={1}
+        kRing={2}
         zoom={12}
         height={560}
         recenterKey={`risk-map-${selectionVersion}-${location.lat}-${location.lng}`}
