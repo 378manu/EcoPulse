@@ -102,31 +102,53 @@ async def _fetch_json_with_single_retry(
 class SnapshotOpenMeteoWeather(OpenMeteoProvider):
     """OpenMeteoProvider configured with bounded timeout and single retry."""
 
-    def __init__(self, client: httpx.AsyncClient, timeout: float = DEFAULT_TIMEOUT_SECONDS):
-        super().__init__(client=client)
-        self._timeout = timeout
+    def __init__(
+        self,
+        *,
+        client: Optional[httpx.AsyncClient] = None,
+        timeout: float = DEFAULT_TIMEOUT_SECONDS,
+    ):
+        super().__init__(timeout=timeout)
+        self._client = client
 
     async def get_json(
         self, url: str, *, params: Optional[dict] = None, headers: Optional[dict] = None
     ) -> dict[str, Any]:
-        return await _fetch_json_with_single_retry(
-            self.client, url, params=params, headers=headers, timeout=self._timeout
-        )
+        merged = self._merge_headers(headers)
+        if self._client is not None:
+            return await _fetch_json_with_single_retry(
+                self._client, url, params=params, headers=merged, timeout=self.timeout
+            )
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            return await _fetch_json_with_single_retry(
+                client, url, params=params, headers=merged, timeout=self.timeout
+            )
 
 
 class SnapshotOpenMeteoAirQuality(OpenMeteoAirQualityProvider):
     """OpenMeteoAirQualityProvider configured with bounded timeout and single retry."""
 
-    def __init__(self, client: httpx.AsyncClient, timeout: float = DEFAULT_TIMEOUT_SECONDS):
-        super().__init__(client=client)
-        self._timeout = timeout
+    def __init__(
+        self,
+        *,
+        client: Optional[httpx.AsyncClient] = None,
+        timeout: float = DEFAULT_TIMEOUT_SECONDS,
+    ):
+        super().__init__(timeout=timeout)
+        self._client = client
 
     async def get_json(
         self, url: str, *, params: Optional[dict] = None, headers: Optional[dict] = None
     ) -> dict[str, Any]:
-        return await _fetch_json_with_single_retry(
-            self.client, url, params=params, headers=headers, timeout=self._timeout
-        )
+        merged = self._merge_headers(headers)
+        if self._client is not None:
+            return await _fetch_json_with_single_retry(
+                self._client, url, params=params, headers=merged, timeout=self.timeout
+            )
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            return await _fetch_json_with_single_retry(
+                client, url, params=params, headers=merged, timeout=self.timeout
+            )
 
 
 def load_delhi_locations(path: str | Path = DEFAULT_LOCATIONS_FILE) -> list[dict[str, Any]]:
@@ -428,16 +450,16 @@ async def collect_delhi_snapshots(
     failures: list[dict[str, str]] = []
     preview_rows: list[dict[str, Any]] = []
 
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(timeout=timeout) as client:
         if issubclass(weather_provider_cls, SnapshotOpenMeteoWeather):
             weather_provider = weather_provider_cls(client=client, timeout=timeout)
         else:
-            weather_provider = weather_provider_cls(client=client)
+            weather_provider = weather_provider_cls(timeout=timeout)
 
         if issubclass(aq_provider_cls, SnapshotOpenMeteoAirQuality):
             aq_provider = aq_provider_cls(client=client, timeout=timeout)
         else:
-            aq_provider = aq_provider_cls(client=client)
+            aq_provider = aq_provider_cls(timeout=timeout)
 
         session: Optional[Session] = None if dry_run else session_factory()
         try:

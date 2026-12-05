@@ -230,6 +230,16 @@ export function RecommendationsPage() {
 
       <SnapshotBanner monitoring={monitoring} isSnapshotMode={isSnapshot} />
 
+      {isSnapshot && (
+        <div className="flex flex-wrap items-center gap-2">
+          <SnapshotBadge
+            collectedAt={snapshotCollectedAt}
+            hasSnapshot={hasSnapshot}
+            isSnapshotMode={true}
+          />
+        </div>
+      )}
+
       {!isSnapshot && isStale && <StaleDataBanner timestamp={monitoring?.retrieved_at} />}
 
       {showPersonalSection ? (
