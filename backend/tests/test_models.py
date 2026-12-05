@@ -234,7 +234,7 @@ def test_migration_matches_database():
         return
 
     assert row is not None, "No alembic_version row"
-    assert row[0] == "d4f8a2c1e6b9", f"Expected head d4f8a2c1e6b9, got {row[0]}"
+    assert row[0] == "f1a2b3c4d5e6", f"Expected head f1a2b3c4d5e6, got {row[0]}"
 
     expected = sorted(
         [

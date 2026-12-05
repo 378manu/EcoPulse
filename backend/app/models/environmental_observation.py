@@ -8,7 +8,7 @@ from enum import Enum
 from typing import Optional
 from uuid import UUID
 
-from sqlalchemy import String, DateTime, Enum as SQLEnum, ForeignKey, Index, func
+from sqlalchemy import String, DateTime, Enum as SQLEnum, ForeignKey, Index, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -37,7 +37,7 @@ class EnvironmentalObservation(Base, BaseModelMixin, TimestampMixin):
     )
 
     parameter_name: Mapped[str] = mapped_column(String(50), nullable=False)
-    measured_value: Mapped[float] = mapped_column(nullable=False)
+    measured_value: Mapped[Optional[float]] = mapped_column(nullable=True)
     unit: Mapped[str] = mapped_column(String(20), nullable=False)
     original_unit: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     observation_ts: Mapped[datetime] = mapped_column(
@@ -48,6 +48,11 @@ class EnvironmentalObservation(Base, BaseModelMixin, TimestampMixin):
         nullable=False,
         server_default=func.now(),
     )
+    collected_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    h3_cell: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    measurement_type: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
 
     quality_status: Mapped[ObservationQuality] = mapped_column(
         SQLEnum(ObservationQuality, name="observation_quality"),
@@ -64,6 +69,14 @@ class EnvironmentalObservation(Base, BaseModelMixin, TimestampMixin):
     __table_args__ = (
         Index("ix_env_obs_location_ts", "location_id", "observation_ts"),
         Index("ix_env_obs_parameter_ts", "parameter_name", "observation_ts"),
+        Index("ix_env_obs_collected_at", "collected_at"),
+        Index("ix_env_obs_h3_cell", "h3_cell"),
+        UniqueConstraint(
+            "location_id",
+            "parameter_name",
+            "collected_at",
+            name="uq_env_obs_location_param_collected",
+        ),
     )
 
     def __repr__(self) -> str:

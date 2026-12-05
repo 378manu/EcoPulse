@@ -1,0 +1,70 @@
+[
+  {
+    "id": "delhi_connaught_place",
+    "name": "Connaught Place",
+    "district": "New Delhi",
+    "latitude": 28.6327,
+    "longitude": 77.2197,
+    "verified": true
+  },
+  {
+    "id": "delhi_dwarka",
+    "name": "Dwarka",
+    "district": "South West Delhi",
+    "latitude": 28.5845,
+    "longitude": 77.0491,
+    "verified": true
+  },
+  {
+    "id": "delhi_rohini",
+    "name": "Rohini",
+    "district": "North West Delhi",
+    "latitude": 28.7383,
+    "longitude": 77.0822,
+    "verified": true
+  },
+  {
+    "id": "delhi_okhla",
+    "name": "Okhla",
+    "district": "South East Delhi",
+    "latitude": 28.5344,
+    "longitude": 77.2778,
+    "verified": true
+  },
+  {
+    "id": "delhi_noida_sector_62",
+    "name": "Noida edge (Sector 62)",
+    "district": "Noida / Delhi NCR edge",
+    "latitude": 28.62,
+    "longitude": 77.37,
+    "verified": false,
+    "coordinate_status": "Needs check",
+    "note": "Approximate rounded Sector 62 coordinate; confirm exact pin if needed."
+  },
+  {
+    "id": "delhi_karol_bagh",
+    "name": "Karol Bagh",
+    "district": "Central Delhi",
+    "latitude": 28.6629,
+    "longitude": 77.21,
+    "verified": true
+  },
+  {
+    "id": "delhi_lajpat_nagar",
+    "name": "Lajpat Nagar",
+    "district": "South Delhi",
+    "latitude": 28.568,
+    "longitude": 77.2416,
+    "verified": true
+  },
+  {
+    "id": "delhi_narela",
+    "name": "Narela",
+    "district": "North Delhi",
+    "latitude": 28.85,
+    "longitude": 77.1,
+    "verified": false,
+    "coordinate_status": "Needs check",
+    "note": "Approximate rounded Narela coordinate; confirm exact pin if needed."
+  }
+]
