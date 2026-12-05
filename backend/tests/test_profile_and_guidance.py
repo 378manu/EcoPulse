@@ -21,6 +21,8 @@ from sqlalchemy import text  # noqa: E402
 
 from backend.app.main import create_app  # noqa: E402
 from backend.app.models.user_profile import UserProfile  # noqa: E402
+from backend.app.services.guidance import GUIDANCE_DISCLAIMER, generate_context_guidance  # noqa: E402
+from backend.app.services.recommendations import evaluate_recommendations  # noqa: E402
 from backend.database import SessionLocal  # noqa: E402
 
 passed = 0
@@ -162,8 +164,133 @@ def test_profile_crud_validation_privacy_and_encryption():
             db.commit()
 
 
+def test_context_aware_guidance_and_safety_boundaries():
+    app = create_app()
+    client = TestClient(app, raise_server_exceptions=False)
+    sample_payload = {
+        "metrics": {
+            "pm2.5": 42.0,
+            "pm10": 60.0,
+            "no2": 20.0,
+            "temperature": 29.0,
+            "apparent_temperature": 30.0,
+            "relative_humidity": 55.0,
+            "uv_index": 7.0,
+            "rainfall": 0.0,
+            "wind_speed": 10.0,
+        },
+        "air_risk_score": 70.0,
+        "heat_risk_score": 0.0,
+        "csi_score": 35.0,
+    }
+    base_eval = evaluate_recommendations(
+        metrics=sample_payload["metrics"],
+        air_risk_score=70.0,
+        heat_risk_score=0.0,
+        csi_score=35.0,
+    )
+
+    # 1. Without profile -> standard recommendations unchanged
+    resp_no_profile = client.post("/api/v1/guidance", json=sample_payload)
+    check("guidance without profile -> 200", resp_no_profile.status_code == 200)
+    d_std = resp_no_profile.json()["data"]
+    check("guidance without profile -> tailored False", d_std["tailored"] is False)
+    check(
+        "guidance without profile preserves exact rule IDs",
+        d_std["rules_triggered"] == base_eval["rules_triggered"],
+    )
+    check(
+        "guidance without profile preserves exact standard messages",
+        [g["message"] for g in d_std["guidance"]]
+        == [r["action"] for r in base_eval["recommendations"]],
+    )
+
+    # 2. Unknown profile_id -> 404
+    missing_resp = client.post(
+        "/api/v1/guidance",
+        json={**sample_payload, "profile_id": str(uuid.uuid4())},
+    )
+    check("guidance with unknown profile_id -> 404", missing_resp.status_code == 404)
+
+    # 3. With high activity + over_3_hours + cycling + consented sensitive health data
+    created_id = None
+    try:
+        prof_resp = client.post(
+            "/api/v1/profile",
+            json={
+                "outdoor_activity_level": "high",
+                "outdoor_time_band": "over_3_hours",
+                "travel_mode": "cycling",
+                "sensitive_data_consent": True,
+                "health_conditions": ["mild asthma"],
+                "medications": ["rescue inhaler"],
+                "reported_symptoms": ["cough"],
+            },
+        )
+        check("setup profile for guidance -> 201", prof_resp.status_code == 201)
+        created_id = prof_resp.json()["data"]["id"]
+
+        resp_tailored = client.post(
+            "/api/v1/guidance",
+            json={**sample_payload, "profile_id": created_id},
+        )
+        check("guidance with profile -> 200", resp_tailored.status_code == 200)
+        d_tail = resp_tailored.json()["data"]
+        check("guidance with profile -> tailored True", d_tail["tailored"] is True)
+        check("guidance carries required disclaimer", d_tail["disclaimer"] == GUIDANCE_DISCLAIMER)
+        check(
+            "every guidance item preserves an original rule_id",
+            set(d_tail["rules_triggered"]) == set(base_eval["rules_triggered"]),
+        )
+        check(
+            "every guidance item marks source existing_rule",
+            all(g["source"] == "existing_rule" for g in d_tail["guidance"]),
+        )
+
+        combined_messages = " ".join(g["message"] for g in d_tail["guidance"])
+        check("high activity wording tailored", "shorter route or a later time" in combined_messages)
+        check("long duration wording tailored", "breaking longer outdoor periods" in combined_messages)
+        check("cycling travel mode wording tailored", "alternative cycling routes" in combined_messages)
+
+        # Safety invariants: no diagnosis, no medication advice, no sensitive data leaked
+        lowered = combined_messages.lower()
+        for forbidden in ("asthma", "diagnos", "inhaler", "medication", "prescrib", "disease", "illness"):
+            check(f"guidance excludes forbidden term {forbidden!r}", forbidden not in lowered)
+
+        # Walking + low activity variation check
+        p_walk = UserProfile(
+            outdoor_activity_level="low",
+            outdoor_time_band="under_1_hour",
+            travel_mode="walking",
+        )
+        walk_res = generate_context_guidance(
+            sample_payload["metrics"],
+            air_risk_score=70.0,
+            heat_risk_score=0.0,
+            csi_score=35.0,
+            profile=p_walk,
+        )
+        walk_text = " ".join(g["message"] for g in walk_res["guidance"])
+        check("low activity wording tailored", "check the latest environmental conditions" in walk_text)
+        check("walking travel mode wording tailored", "green-space coverage" in walk_text)
+
+        # Ensure standard risk/CSI untouched
+        check(
+            "guidance does not modify missing_parameters",
+            d_tail["missing_parameters"] == base_eval["missing_parameters"],
+        )
+    finally:
+        if created_id:
+            with SessionLocal() as db:
+                obj = db.get(UserProfile, uuid.UUID(created_id))
+                if obj is not None:
+                    db.delete(obj)
+                db.commit()
+
+
 def main() -> bool:
     test_profile_crud_validation_privacy_and_encryption()
+    test_context_aware_guidance_and_safety_boundaries()
     print(f"\n{passed} passed, {failed} failed out of {passed + failed}")
     return failed == 0
 

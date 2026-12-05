@@ -40,6 +40,14 @@ export async function evaluateRecommendations(payload, { signal } = {}) {
 }
 
 /**
+ * Evaluate context-aware guidance (Feature 6) with optional profile_id.
+ */
+export async function evaluateGuidance(payload, { signal } = {}) {
+  const { data } = await api.post(`${API_PREFIX}/guidance`, payload, { signal })
+  return data?.data ?? null
+}
+
+/**
  * Request a validated plain-language AI explanation from the backend.
  * Always returns structured_data even if LLM is unavailable.
  */
