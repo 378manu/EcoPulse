@@ -19,9 +19,11 @@ class ExplainRiskRequest(BaseModel):
     h3_index: Optional[str] = None
     weather: Dict[str, Any] = Field(default_factory=dict)
     air_quality: Dict[str, Any] = Field(default_factory=dict)
+    aqi: Optional[float] = None
     air_pollution_risk: Optional[Dict[str, Any]] = None
     heat_stress_risk: Optional[Dict[str, Any]] = None
     compound_stress: Optional[Dict[str, Any]] = None
+    recommendations: Optional[List[Dict[str, Any]]] = None
     data_status: str = Field(
         default="available",
         description="Overall data status (e.g. available, partial, insufficient_data)",
@@ -30,11 +32,21 @@ class ExplainRiskRequest(BaseModel):
     timestamp: Optional[str] = None
 
 
+class ExplanationBullet(BaseModel):
+    """Single evidence-backed statement or recommendation."""
+
+    statement: str
+    evidence: str
+    formatted: str
+
+
 class ExplainRiskData(BaseModel):
     """Result returned by the AI explanation endpoint (always includes structured data)."""
 
     ai_available: bool
     explanation: Optional[str] = None
+    environmental_summary: List[ExplanationBullet] = Field(default_factory=list)
+    recommendations: List[ExplanationBullet] = Field(default_factory=list)
     message: str
     error_category: Optional[str] = None
     validation_passed: bool = False

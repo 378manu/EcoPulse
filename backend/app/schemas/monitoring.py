@@ -51,6 +51,7 @@ class RecommendationItem(BaseModel):
     priority: Literal["high", "moderate", "low", "info"]
     title: str
     action: str
+    evidence: Optional[str] = None
     threshold_triggered: str
     based_on: List[str] = Field(default_factory=list)
 

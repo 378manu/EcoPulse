@@ -112,8 +112,8 @@ export function ExplanationPage() {
                 <p>{explainError}</p>
               </div>
             ) : explainResult ? (
-              explainResult.ai_available && explainResult.explanation ? (
-                <div className="space-y-3 rounded-lg border border-emerald-subtle bg-surface-2 p-4">
+              explainResult.ai_available && (explainResult.environmental_summary?.length > 0 || explainResult.explanation) ? (
+                <div className="space-y-4 rounded-lg border border-emerald-subtle bg-surface-2 p-4">
                   <div className="flex items-center justify-between gap-2 text-[11px] text-emerald-soft">
                     <span className="inline-flex items-center gap-1.5 font-medium">
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -121,11 +121,64 @@ export function ExplanationPage() {
                     </span>
                     <span className="font-mono text-muted-soft">{explainResult.model}</span>
                   </div>
-                  <p className="text-sm text-mist leading-relaxed whitespace-pre-line">
-                    {explainResult.explanation
-                      .replace(/\s*This explanation is generated from EcoPulse data\. It is not medical advice\.\s*$/, '')
-                      .trim()}
-                  </p>
+
+                  {explainResult.environmental_summary?.length > 0 || explainResult.recommendations?.length > 0 ? (
+                    <div className="space-y-4">
+                      {explainResult.environmental_summary?.length > 0 && (
+                        <div className="space-y-2">
+                          <h4 className="text-xs font-semibold uppercase tracking-wider text-emerald-soft">
+                            Environmental Summary
+                          </h4>
+                          <ul className="space-y-2">
+                            {explainResult.environmental_summary.map((item, idx) => (
+                              <li
+                                key={`summary-${idx}`}
+                                className="flex items-start gap-2.5 text-sm text-mist leading-relaxed"
+                              >
+                                <span className="mt-2 h-1.5 w-1.5 rounded-full bg-emerald-soft shrink-0" />
+                                <span>
+                                  {item.statement}{' '}
+                                  <span className="font-mono text-xs text-muted-soft">
+                                    ({item.evidence})
+                                  </span>
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {explainResult.recommendations?.length > 0 && (
+                        <div className="space-y-2 border-t border-border-soft pt-3">
+                          <h4 className="text-xs font-semibold uppercase tracking-wider text-mist">
+                            Recommendations
+                          </h4>
+                          <ul className="space-y-2">
+                            {explainResult.recommendations.map((item, idx) => (
+                              <li
+                                key={`rec-${idx}`}
+                                className="flex items-start gap-2.5 text-sm text-mist leading-relaxed"
+                              >
+                                <span className="mt-2 h-1.5 w-1.5 rounded-full bg-amber shrink-0" />
+                                <span>
+                                  {item.statement}{' '}
+                                  <span className="font-mono text-xs text-muted-soft">
+                                    ({item.evidence})
+                                  </span>
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-mist leading-relaxed whitespace-pre-line">
+                      {explainResult.explanation
+                        .replace(/\s*This explanation is generated from EcoPulse data\. It is not medical advice\.\s*$/, '')
+                        .trim()}
+                    </p>
+                  )}
                 </div>
               ) : (
                 <div className="rounded-lg border border-amber-soft bg-amber-soft p-4 space-y-2 text-xs text-amber">

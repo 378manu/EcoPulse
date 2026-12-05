@@ -49,7 +49,14 @@ export function RecommendationCard({ recommendation, className }) {
           )}
         </div>
 
-        <p className="text-xs text-muted leading-relaxed">{bodyText}</p>
+        <p className="text-xs text-muted leading-relaxed">
+          {bodyText}
+          {recommendation.evidence && (
+            <span className="ml-1.5 font-mono text-[11px] text-mist-soft">
+              ({recommendation.evidence})
+            </span>
+          )}
+        </p>
 
         <div className="flex flex-wrap items-center gap-2 pt-1 text-[10px] text-muted-soft">
           <span className="font-semibold text-emerald-soft uppercase tracking-wider">

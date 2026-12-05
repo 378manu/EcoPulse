@@ -46,6 +46,7 @@ def _make_item(
     threshold_triggered: str,
     based_on: List[str],
     priority_override: Optional[str] = None,
+    evidence: Optional[str] = None,
 ) -> Dict[str, Any]:
     rule = rules_cfg[rule_id]
     return {
@@ -55,6 +56,7 @@ def _make_item(
         "priority": priority_override or rule["priority"],
         "title": rule["title"],
         "action": rule["action"],
+        "evidence": evidence,
         "threshold_triggered": threshold_triggered,
         "based_on": based_on,
     }
@@ -91,6 +93,7 @@ def evaluate_recommendations(
     pm25 = _num(metrics.get("pm2.5") if "pm2.5" in metrics else metrics.get("pm25"))
     pm10 = _num(metrics.get("pm10"))
     no2 = _num(metrics.get("no2"))
+    o3 = _num(metrics.get("o3"))
     temp = _num(metrics.get("temperature"))
     app_temp = _num(metrics.get("apparent_temperature"))
     humidity = _num(metrics.get("relative_humidity"))
@@ -146,26 +149,36 @@ def evaluate_recommendations(
     # 1. Combined pollution + heat takes top coordination priority
     if combined_pollution_heat:
         reasons = []
+        evidence_parts = []
         based_on = []
         if pm25 is not None and pm25 >= t["pm25_elevated_ug_m3"]:
             reasons.append(f"PM2.5 {pm25:.1f} >= {t['pm25_elevated_ug_m3']} µg/m³")
+            evidence_parts.append(f"PM2.5: {pm25:.1f} µg/m³")
             based_on.append("pm2.5")
         elif air_risk is not None and air_risk >= t["air_risk_elevated"]:
             reasons.append(f"Air risk {air_risk:.1f} >= {t['air_risk_elevated']}")
+            evidence_parts.append(f"Air Risk: {air_risk:.1f}")
             based_on.append("air_risk")
         else:
             reasons.append("elevated air pollutants")
+            if pm10 is not None:
+                evidence_parts.append(f"PM10: {pm10:.1f} µg/m³")
+            elif no2 is not None:
+                evidence_parts.append(f"NO2: {no2:.1f} µg/m³")
             based_on.append("air_quality")
 
         if effective_temp is not None and high_temp:
             reasons.append(f"Temp/apparent {effective_temp:.1f}°C")
+            evidence_parts.append(f"Temperature: {effective_temp:.1f} °C")
             based_on.append("temperature")
         elif heat_risk is not None and heat_risk >= t["heat_risk_elevated"]:
             reasons.append(f"Heat risk {heat_risk:.1f} >= {t['heat_risk_elevated']}")
+            evidence_parts.append(f"Heat Risk: {heat_risk:.1f}")
             based_on.append("heat_risk")
 
         if csi is not None:
             reasons.append(f"CSI {csi:.1f}")
+            evidence_parts.append(f"CSI: {csi:.1f}")
             based_on.append("csi")
 
         actions.append(
@@ -174,6 +187,7 @@ def evaluate_recommendations(
                 rules_cfg,
                 "; ".join(reasons),
                 based_on,
+                evidence=", ".join(evidence_parts) if evidence_parts else None,
             )
         )
     else:
@@ -187,19 +201,26 @@ def evaluate_recommendations(
                     f"PM2.5 {pm25:.1f} µg/m³ >= {t['pm25_elevated_ug_m3']} µg/m³",
                     ["pm2.5"],
                     priority_override=prio,
+                    evidence=f"PM2.5: {pm25:.1f} µg/m³",
                 )
             )
         elif elevated_other_air:
             parts = []
+            ev_parts = []
             based = []
             if pm10 is not None and pm10 >= t["pm10_elevated_ug_m3"]:
                 parts.append(f"PM10 {pm10:.1f} >= {t['pm10_elevated_ug_m3']} µg/m³")
+                ev_parts.append(f"PM10: {pm10:.1f} µg/m³")
                 based.append("pm10")
             if no2 is not None and no2 >= t["no2_elevated_ug_m3"]:
                 parts.append(f"NO2 {no2:.1f} >= {t['no2_elevated_ug_m3']} µg/m³")
+                ev_parts.append(f"NO2: {no2:.1f} µg/m³")
                 based.append("no2")
             if air_risk is not None and air_risk >= t["air_risk_elevated"]:
                 parts.append(f"Air risk {air_risk:.1f} >= {t['air_risk_elevated']}")
+                ev_parts.append(f"Air Risk: {air_risk:.1f}")
+                if o3 is not None:
+                    ev_parts.append(f"O3: {o3:.1f} µg/m³")
                 based.append("air_risk")
             actions.append(
                 _make_item(
@@ -207,6 +228,7 @@ def evaluate_recommendations(
                     rules_cfg,
                     "; ".join(parts),
                     based,
+                    evidence=", ".join(ev_parts) if ev_parts else None,
                 )
             )
 
@@ -221,20 +243,26 @@ def evaluate_recommendations(
                         f"and humidity {humidity:.0f}% >= {t['humidity_high_pct']}%"
                     ),
                     ["temperature", "relative_humidity"],
+                    evidence=f"Temperature: {effective_temp:.1f} °C, Humidity: {humidity:.0f}%",
                 )
             )
         elif elevated_heat:
             parts = []
+            ev_parts = []
             based = []
             if temp is not None and temp >= t["temperature_high_c"]:
                 parts.append(f"Temperature {temp:.1f}°C >= {t['temperature_high_c']}°C")
+                ev_parts.append(f"Temperature: {temp:.1f} °C")
                 based.append("temperature")
             if app_temp is not None and app_temp >= t["apparent_temperature_high_c"]:
                 parts.append(f"Apparent temp {app_temp:.1f}°C >= {t['apparent_temperature_high_c']}°C")
+                ev_parts.append(f"Apparent Temp: {app_temp:.1f} °C")
                 based.append("apparent_temperature")
-            if not parts and heat_risk is not None and heat_risk >= t["heat_risk_elevated"]:
-                parts.append(f"Heat risk {heat_risk:.1f} >= {t['heat_risk_elevated']}")
-                based.append("heat_risk")
+            if heat_risk is not None and heat_risk >= t["heat_risk_elevated"]:
+                if not parts:
+                    parts.append(f"Heat risk {heat_risk:.1f} >= {t['heat_risk_elevated']}")
+                    based.append("heat_risk")
+                ev_parts.append(f"Heat Risk: {heat_risk:.1f}")
             prio = "high" if (temp is not None and temp >= t["temperature_extreme_c"]) else "moderate"
             actions.append(
                 _make_item(
@@ -243,6 +271,7 @@ def evaluate_recommendations(
                     "; ".join(parts),
                     based,
                     priority_override=prio,
+                    evidence=", ".join(ev_parts) if ev_parts else None,
                 )
             )
 
@@ -256,6 +285,7 @@ def evaluate_recommendations(
                 f"UV index {uv_index:.1f} >= {t['uv_index_high']}",
                 ["uv_index"],
                 priority_override=prio,
+                evidence=f"UV Index: {uv_index:.1f}",
             )
         )
 
@@ -267,6 +297,7 @@ def evaluate_recommendations(
                 rules_cfg,
                 f"Rainfall {rainfall:.1f} mm >= {t['rainfall_heavy_mm']} mm",
                 ["rainfall"],
+                evidence=f"Rainfall: {rainfall:.1f} mm",
             )
         )
 
@@ -277,17 +308,28 @@ def evaluate_recommendations(
                 rules_cfg,
                 f"Wind speed {wind_speed:.1f} km/h >= {t['wind_speed_high_kmh']} km/h",
                 ["wind_speed"],
+                evidence=f"Wind Speed: {wind_speed:.1f} km/h",
             )
         )
 
     # 6. Baseline normal notice ONLY if we have available data and no hazard rules fired
     if not actions and available_count > 0:
+        normal_ev = []
+        if air_risk is not None:
+            normal_ev.append(f"Air Risk: {air_risk:.1f}")
+        elif pm25 is not None:
+            normal_ev.append(f"PM2.5: {pm25:.1f} µg/m³")
+        if heat_risk is not None:
+            normal_ev.append(f"Heat Risk: {heat_risk:.1f}")
+        elif temp is not None:
+            normal_ev.append(f"Temperature: {temp:.1f} °C")
         actions.append(
             _make_item(
                 "R_LOW_STRESS_NORMAL",
                 rules_cfg,
                 f"All {available_count} available indicators below alert thresholds",
                 [name for name, val in expected_keys if val is not None],
+                evidence=", ".join(normal_ev) if normal_ev else None,
             )
         )
 
@@ -299,6 +341,7 @@ def evaluate_recommendations(
                 rules_cfg,
                 f"Missing/unavailable parameters: {', '.join(missing_params)}",
                 missing_params,
+                evidence=f"Unavailable: {', '.join(missing_params)}",
             )
         )
 

@@ -6,6 +6,7 @@ Run with:
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import tempfile
@@ -23,9 +24,11 @@ from backend.config import ENV_FILE, load_settings  # noqa: E402
 from backend.app.main import create_app, log_gemini_startup_status  # noqa: E402
 from backend.app.services.ai import (  # noqa: E402
     REQUIRED_ENDING,
+    explain_environmental_risk,
     extract_allowed_numbers,
     validate_explanation,
 )
+from backend.app.services.recommendations import evaluate_recommendations  # noqa: E402
 
 passed = 0
 failed = 0
@@ -234,6 +237,82 @@ def test_explain_error_categorization_and_no_secret_leak():
         check("startup status reports loaded", log_gemini_startup_status() == "Gemini key: loaded")
 
 
+def test_structured_evidence_format_and_all_conditions():
+    import asyncio
+
+    # 1. Anti-hallucination: reject fabricated AQI when aqi is absent
+    bad_aqi_text = (
+        "**Environmental Summary**\n\n"
+        "- Your air quality is moderate. (AQI: 42)\n\n"
+        f"{REQUIRED_ENDING}"
+    )
+    ok_aqi, reason_aqi = validate_explanation(bad_aqi_text, SAMPLE_INPUT)
+    check("validator rejects fabricated AQI when missing", not ok_aqi and "AQI" in (reason_aqi or ""))
+
+    # 2. Anti-hallucination: accept AQI when explicitly supplied
+    with_aqi = {**SAMPLE_INPUT, "aqi": 75, "air_pollution_risk": {"overall_score": 40.0}}
+    good_aqi_text = (
+        "**Environmental Summary**\n\n"
+        "- Your air quality is moderate. (AQI: 75)\n\n"
+        f"{REQUIRED_ENDING}"
+    )
+    ok_real_aqi, _ = validate_explanation(good_aqi_text, with_aqi)
+    check("validator accepts AQI when supplied", ok_real_aqi)
+
+    # 3. Contradiction guards: good air when Air Risk >= 50, high heat when Heat Risk == 0
+    contradict_air = (
+        "Your air quality is good for outdoor activities. (Air Risk: 70)\n"
+        + REQUIRED_ENDING
+    )
+    ok_c_air, _ = validate_explanation(contradict_air, SAMPLE_INPUT)
+    check("validator rejects 'air quality is good' when Air Risk >= 50", not ok_c_air)
+
+    zero_heat_input = {**SAMPLE_INPUT, "heat_stress_risk": {"overall_score": 0.0}}
+    contradict_heat = (
+        "Heat is high outdoors right now. (Heat Risk: 0)\n"
+        + REQUIRED_ENDING
+    )
+    ok_c_heat, _ = validate_explanation(contradict_heat, zero_heat_input)
+    check("validator rejects 'heat is high' when Heat Risk == 0", not ok_c_heat)
+
+    # 4. Structured JSON formatting -> Environmental Summary & Recommendations bullets
+    async def fake_structured_llm(api_key, model, structured):
+        return json.dumps({
+            "environmental_summary": [
+                {"statement": "Fine particulate pollution is elevated.", "evidence": "PM2.5: 42.0 µg/m³"},
+                {"statement": "Temperature conditions are warm.", "evidence": "Temperature: 33.5 °C, Heat Risk: 25.0"},
+                {"statement": "Combined environmental stress is elevated.", "evidence": "CSI: 47.5"},
+            ],
+            "recommendations": [
+                {"statement": "Limit prolonged outdoor exertion.", "evidence": "PM2.5: 42.0 µg/m³"},
+                {"statement": "Check air-quality updates regularly.", "evidence": "Air Risk: 70.0"},
+            ],
+        })
+
+    res = asyncio.run(explain_environmental_risk(SAMPLE_INPUT, llm_caller=fake_structured_llm))
+    check("structured explanation succeeds", res["ai_available"] is True and res["validation_passed"] is True)
+    check("structured explanation has 3 summary bullets", len(res["environmental_summary"]) == 3)
+    check("structured explanation has 2 recommendation bullets", len(res["recommendations"]) == 2)
+    check("formatted markdown has headings", "**Environmental Summary**" in res["explanation"] and "**Recommendations**" in res["explanation"])
+
+    # 5. Deterministic Recommendation Engine evidence across all required condition scenarios
+    scenarios = [
+        ("good_air_quality", {"pm2.5": 8.0, "pm10": 15.0, "no2": 10.0, "temperature": 24.0, "apparent_temperature": 24.0, "relative_humidity": 50.0, "uv_index": 3.0, "rainfall": 0.0, "wind_speed": 8.0}, 15.0, 0.0, 7.5, "R_LOW_STRESS_NORMAL"),
+        ("moderate_air_quality", {"pm2.5": 28.0, "pm10": 60.0, "no2": 30.0, "o3": 75.0, "temperature": 26.0, "apparent_temperature": 26.0, "relative_humidity": 45.0, "uv_index": 4.0, "rainfall": 0.0, "wind_speed": 10.0}, 55.0, 0.0, 27.5, "R_ELEVATED_AIR_POLLUTION"),
+        ("poor_air_quality", {"pm2.5": 75.0, "temperature": 25.0, "apparent_temperature": 25.0, "relative_humidity": 50.0, "uv_index": 2.0, "rainfall": 0.0, "wind_speed": 5.0}, 100.0, 0.0, 50.0, "R_ELEVATED_PM25"),
+        ("high_temperature", {"pm2.5": 10.0, "temperature": 36.0, "apparent_temperature": 38.0, "relative_humidity": 40.0, "uv_index": 4.0, "rainfall": 0.0, "wind_speed": 5.0}, 16.0, 50.0, 33.0, "R_HIGH_TEMPERATURE"),
+        ("high_uv", {"pm2.5": 10.0, "temperature": 26.0, "apparent_temperature": 26.0, "relative_humidity": 45.0, "uv_index": 8.5, "rainfall": 0.0, "wind_speed": 8.0}, 16.0, 0.0, 8.0, "R_HIGH_UV"),
+        ("heavy_rainfall", {"pm2.5": 10.0, "temperature": 24.0, "apparent_temperature": 24.0, "relative_humidity": 85.0, "uv_index": 1.0, "rainfall": 18.0, "wind_speed": 12.0}, 16.0, 25.0, 20.5, "R_HEAVY_RAINFALL"),
+        ("combined_pollution_and_heat", {"pm2.5": 50.0, "temperature": 36.0, "apparent_temperature": 39.0, "relative_humidity": 65.0, "uv_index": 7.0, "rainfall": 0.0, "wind_speed": 6.0}, 83.0, 50.0, 66.5, "R_COMBINED_POLLUTION_HEAT"),
+        ("missing_pollutant_values", {"pm2.5": None, "pm10": None, "no2": None, "temperature": 27.0, "apparent_temperature": 27.0, "relative_humidity": 50.0, "uv_index": 3.0, "rainfall": 0.0, "wind_speed": 8.0}, None, 0.0, None, "R_PARTIAL_DATA_NOTICE"),
+    ]
+    for name, metrics, air_s, heat_s, csi_s, expected_rule in scenarios:
+        rec_out = evaluate_recommendations(metrics, air_risk_score=air_s, heat_risk_score=heat_s, csi_score=csi_s)
+        check(f"scenario {name} triggers {expected_rule}", expected_rule in rec_out["rules_triggered"])
+        matching = [r for r in rec_out["recommendations"] if r["rule_id"] == expected_rule][0]
+        check(f"scenario {name} includes evidence string", bool(matching.get("evidence")))
+
+
 def main() -> bool:
     test_validator_accepts_faithful_explanation()
     test_validator_rejects_hallucinated_numbers()
@@ -241,6 +320,7 @@ def main() -> bool:
     test_explain_endpoint_handles_missing_key_and_llm_responses()
     test_config_loads_gemini_key_from_env_file_regardless_of_cwd()
     test_explain_error_categorization_and_no_secret_leak()
+    test_structured_evidence_format_and_all_conditions()
     print(f"\n{passed} passed, {failed} failed out of {passed + failed}")
     return failed == 0
 
