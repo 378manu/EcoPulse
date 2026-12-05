@@ -11,6 +11,10 @@ const PAGE_TITLES = {
     title: 'Home',
     subtitle: 'Overview of EcoPulse environmental intelligence',
   },
+  '/check': {
+    title: 'Area Check',
+    subtitle: 'Plain-language snapshot of air, weather, and everyday guidance',
+  },
   '/monitoring': {
     title: 'Location Monitoring',
     subtitle: 'Live weather and model-based air quality with sources',
@@ -50,7 +54,7 @@ export function AppLayout() {
         <MonitoringProvider>
           <ProfileProvider>
             <Sidebar />
-            <div className="lg:pl-72 relative min-h-screen flex flex-col pb-16 lg:pb-0 bg-background text-text-primary">
+            <div className="lg:pl-72 relative min-h-screen flex flex-col pb-28 sm:pb-16 lg:pb-0 bg-background text-text-primary">
               <Topbar title={meta.title} subtitle={meta.subtitle} />
               <main className="flex-1 mx-auto w-full max-w-7xl px-4 py-6 lg:px-6 lg:py-8">
                 <Outlet />

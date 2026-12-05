@@ -11,11 +11,13 @@ import {
   Menu,
   X,
   Leaf,
+  MapPin,
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', shortLabel: 'Home', icon: Home },
+  { to: '/check', label: 'Area Check', shortLabel: 'Check', icon: MapPin },
   { to: '/monitoring', label: 'Monitoring', shortLabel: 'Monitor', icon: Activity },
   { to: '/recommendations', label: 'Recommendations', shortLabel: 'Actions', icon: ShieldCheck },
   { to: '/risk-map', label: 'H3 Risk Map', shortLabel: 'Map', icon: Map },
@@ -154,7 +156,7 @@ export function Sidebar({ open = true, onClose }) {
         aria-label="Mobile navigation"
         className="fixed bottom-0 inset-x-0 z-40 border-t border-border-subtle bg-background/95 backdrop-blur-md lg:hidden"
       >
-        <div className="grid grid-cols-7 gap-0.5 px-1 py-1.5">
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-0.5 px-1 py-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const active = isActiveClass(item.to, location.pathname)

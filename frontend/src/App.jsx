@@ -2,6 +2,7 @@ import { Component } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import AppLayout from '@/components/layout/AppLayout'
 import HomePage from '@/pages/HomePage'
+import CheckAreaPage from '@/pages/CheckAreaPage'
 import MonitoringPage from '@/pages/MonitoringPage'
 import RecommendationsPage from '@/pages/RecommendationsPage'
 import RiskMapPage from '@/pages/RiskMapPage'
@@ -52,6 +53,7 @@ export function App() {
       <Routes>
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
+          <Route path="check" element={<CheckAreaPage />} />
           <Route path="monitoring" element={<MonitoringPage />} />
           <Route path="recommendations" element={<RecommendationsPage />} />
           <Route path="risk-map" element={<RiskMapPage />} />

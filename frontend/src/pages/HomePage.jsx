@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   Activity,
   ShieldCheck,
@@ -17,9 +18,7 @@ import {
 } from 'lucide-react'
 import { SectionTitle } from '@/components/common/SectionTitle'
 import { Card, CardContent } from '@/components/common/Card'
-import { CheckMyAreaPanel } from '@/components/home/CheckMyAreaPanel'
 import { useLocationContext } from '@/hooks/locationContext'
-import { useCheckMyArea } from '@/hooks/useCheckMyArea'
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -93,25 +92,30 @@ const FEATURE_CARDS = [
   },
 ]
 
-export function HomePage({ areaCheckServices } = {}) {
-  const locationContext = useLocationContext()
-  const { location, selectLocation, setManualCoordinates } = locationContext
-  const areaCheck = useCheckMyArea({
-    locationContext,
-    services: areaCheckServices,
-  })
+export function HomePage() {
+  const navigate = useNavigate()
+  const { location, requestGeolocation } = useLocationContext()
+  const [locating, setLocating] = useState(false)
 
-  const handleSelectManualArea = (lat, lng, meta) => {
-    if (meta?.id && meta.source === 'preset') {
-      selectLocation(meta.id)
-    } else if (setManualCoordinates) {
-      setManualCoordinates(lat, lng, meta?.name || 'Selected area', {
-        district: meta?.district,
-        exactAddress: meta?.exactAddress,
-        source: 'manual',
-      })
+  const handleCheckMyArea = async () => {
+    setLocating(true)
+    try {
+      const geoOutcome = requestGeolocation
+        ? await requestGeolocation()
+        : { ok: false, message: 'Location unavailable.' }
+      if (geoOutcome?.ok && geoOutcome.location) {
+        const loc = geoOutcome.location
+        navigate(`/check?lat=${encodeURIComponent(loc.lat)}&lon=${encodeURIComponent(loc.lng)}`, {
+          state: { location: loc },
+        })
+      } else {
+        navigate('/check?denied=1', {
+          state: { deniedMessage: geoOutcome?.message },
+        })
+      }
+    } finally {
+      setLocating(false)
     }
-    areaCheck.runForCoordinates(lat, lng, meta)
   }
 
   return (
@@ -150,18 +154,18 @@ export function HomePage({ areaCheckServices } = {}) {
           <div className="space-y-2.5 pt-2">
             <button
               type="button"
-              onClick={areaCheck.checkMyAreaNow}
-              disabled={areaCheck.isLoading}
+              onClick={handleCheckMyArea}
+              disabled={locating}
               className="group inline-flex items-center justify-center gap-3.5 min-h-[60px] sm:min-h-[64px] w-full sm:w-auto rounded-2xl border-2 border-accent-light/70 bg-accent-green px-7 sm:px-8 py-3.5 text-lg font-bold tracking-tight text-on-accent shadow-panel hover:shadow-elevated hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 disabled:opacity-70 disabled:hover:translate-y-0 cursor-pointer"
             >
               <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-background text-text-primary ring-4 ring-accent-light/50 shadow-card transition-transform duration-200 group-hover:scale-110 shrink-0">
-                {!areaCheck.isLoading && (
+                {!locating && (
                   <span
                     aria-hidden="true"
                     className="absolute inset-0 rounded-full bg-accent-light/60 animate-ping opacity-40"
                   />
                 )}
-                {areaCheck.isLoading ? (
+                {locating ? (
                   <Loader2 className="relative w-5 h-5 animate-spin" />
                 ) : (
                   <MapPin className="relative w-5 h-5 stroke-[2.4]" />
@@ -192,19 +196,6 @@ export function HomePage({ areaCheckServices } = {}) {
           </div>
         </div>
       </section>
-
-      <CheckMyAreaPanel
-        phase={areaCheck.phase}
-        isLoading={areaCheck.isLoading}
-        showPicker={areaCheck.showPicker}
-        setShowPicker={areaCheck.setShowPicker}
-        deniedMessage={areaCheck.deniedMessage}
-        checkedLocation={areaCheck.checkedLocation}
-        currentLocation={location}
-        results={areaCheck.results}
-        onSelectLocation={handleSelectManualArea}
-        onRetry={areaCheck.retry}
-      />
 
       <section className="space-y-4">
         <SectionTitle
