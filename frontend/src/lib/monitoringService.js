@@ -48,6 +48,14 @@ export async function evaluateGuidance(payload, { signal } = {}) {
 }
 
 /**
+ * Evaluate personal recommendations (`POST /api/v1/recommendations/personal`).
+ */
+export async function evaluatePersonalRecommendations(payload, { signal } = {}) {
+  const { data } = await api.post(`${API_PREFIX}/recommendations/personal`, payload, { signal })
+  return data?.data ?? null
+}
+
+/**
  * Request a validated plain-language AI explanation from the backend.
  * Always returns structured_data even if LLM is unavailable.
  */

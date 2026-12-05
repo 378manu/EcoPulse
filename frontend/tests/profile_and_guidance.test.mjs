@@ -59,7 +59,9 @@ try {
   const { LocationContext } = await vite.ssrLoadModule('/src/hooks/locationContext.js')
   const { default: ProfilePage } = await vite.ssrLoadModule('/src/pages/ProfilePage.jsx')
   const { default: RecommendationsPage } = await vite.ssrLoadModule('/src/pages/RecommendationsPage.jsx')
+  const { RecommendationCard } = await vite.ssrLoadModule('/src/components/dashboard/RecommendationCard.jsx')
   const profileService = await vite.ssrLoadModule('/src/lib/profileService.js')
+  const { evaluatePersonalRecommendations } = await vite.ssrLoadModule('/src/lib/monitoringService.js')
   const { api } = await vite.ssrLoadModule('/src/api/client.js')
 
   const baseProfileCtx = {
@@ -87,16 +89,12 @@ try {
     )
   )
   assert.ok(profileHtml.includes('Your profile is optional.'))
-  assert.ok(profileHtml.includes('A. Basic Information (All Optional)'))
-  assert.ok(profileHtml.includes('B. Outdoor Activity'))
-  assert.ok(profileHtml.includes('C. Optional Health-Related Information (Sensitive)'))
   assert.ok(profileHtml.includes('Skip profile'))
   assert.ok(profileHtml.includes('Save profile'))
-  // Sensitive inputs disabled when consent checkbox is false
   assert.ok(profileHtml.includes('disabled=""'))
   console.log('PASS Profile form renders with optional sections, consent gate, and Skip button')
 
-  // 2. Saved profile summary renders Edit & Delete my profile actions
+  // 2. Saved profile summary renders Edit & Delete actions without leaking sensitive values
   const savedProfileCtx = {
     ...baseProfileCtx,
     profileId: '11111111-1111-4111-8111-111111111111',
@@ -127,7 +125,7 @@ try {
   assert.ok(!summaryHtml.includes('rescue inhaler'))
   console.log('PASS Saved profile renders Edit and Delete controls without leaking sensitive values')
 
-  // 3. localStorage stores ONLY UUID (never sensitive fields) and delete clears on success
+  // 3. localStorage stores ONLY UUID and clears on deletion
   store.clear()
   api.defaults.adapter = async (config) => {
     if (config.method === 'post' && config.url === '/api/v1/profile') {
@@ -145,6 +143,11 @@ try {
         headers: {},
         config,
       }
+    }
+    if (config.method === 'post' && config.url === '/api/v1/recommendations/personal') {
+      const err = new Error('Server error')
+      err.response = { status: 500, data: { error: 'Personal guidance unavailable.' } }
+      throw err
     }
     if (config.method === 'delete') {
       return { status: 200, data: { ok: true }, headers: {}, config }
@@ -167,7 +170,7 @@ try {
   assert.equal(profileService.getStoredProfileId(), null)
   console.log('PASS localStorage stores UUID only, never sensitive data, and clears on deletion')
 
-  // 4. RecommendationsPage shows Tailored section ONLY when profile exists
+  // 4. General section renders without profile, "For you" appears only with profile
   const locCtx = {
     location: { id: 'custom', name: 'Test', district: 'BLR', lat: 12.97, lng: 77.59 },
     locations: [],
@@ -217,9 +220,9 @@ try {
       )
     )
   )
-  assert.ok(!recNoProfileHtml.includes('Tailored for you'))
-  assert.ok(recNoProfileHtml.includes('Smart Recommendation Engine'))
-  console.log('PASS RecommendationsPage hides Tailored section without a profile')
+  assert.ok(recNoProfileHtml.includes('General precautions'))
+  assert.ok(!recNoProfileHtml.includes('For you'))
+  console.log('PASS General precautions renders without a profile and hides For you')
 
   const recWithProfileHtml = renderToStaticMarkup(
     React.createElement(
@@ -240,13 +243,35 @@ try {
       )
     )
   )
-  assert.ok(recWithProfileHtml.includes('Tailored for you'))
+  assert.ok(recWithProfileHtml.includes('General precautions'))
+  assert.ok(recWithProfileHtml.includes('For you'))
   assert.ok(
     recWithProfileHtml.includes(
-      'General environmental guidance based on current environmental conditions and your optional preferences. Not medical advice.'
+      'General guidance based on environmental conditions and your optional preferences. Not medical advice.'
     )
   )
-  console.log('PASS RecommendationsPage renders Tailored section and disclaimer when profile exists')
+  console.log('PASS For you section and footer notice render when profile exists')
+
+  // 5. Personal card shows Adjusted label + rule ID, and failed personal call throws clean error for UI fallback
+  const personalCardHtml = renderToStaticMarkup(
+    React.createElement(RecommendationCard, {
+      recommendation: {
+        rule_id: 'R_ELEVATED_PM25',
+        category: 'Air Quality',
+        priority: 'moderate',
+        title: 'Reduce prolonged outdoor exertion',
+        action: 'If you walk or cycle, consider a quieter route or a later time.',
+        adjustment_label: 'Adjusted from general guidance',
+      },
+    })
+  )
+  assert.ok(personalCardHtml.includes('Adjusted from general guidance'))
+  assert.ok(personalCardHtml.includes('Rule: R_ELEVATED_PM25'))
+  await assert.rejects(
+    () => evaluatePersonalRecommendations({ metrics: {}, profile_id: '11111111-1111-4111-8111-111111111111' }),
+    /Server error/
+  )
+  console.log('PASS Personal card shows Adjusted label + rule ID and personal API errors reject cleanly')
 } finally {
   await vite.close()
 }

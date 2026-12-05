@@ -60,6 +60,11 @@ export function RecommendationCard({ recommendation, className }) {
               Rule: {recommendation.rule_id}
             </span>
           )}
+          {recommendation.adjustment_label && (
+            <span className="rounded border border-emerald-subtle bg-emerald-subtle px-1.5 py-0.5 text-emerald-soft font-medium">
+              {recommendation.adjustment_label}
+            </span>
+          )}
         </div>
 
         {recommendation.threshold_triggered && (

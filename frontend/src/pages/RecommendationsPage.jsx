@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { ShieldCheck, RefreshCw, AlertCircle } from 'lucide-react'
+import { ShieldCheck, RefreshCw, AlertCircle, Sparkles } from 'lucide-react'
 import { SectionTitle } from '@/components/common/SectionTitle'
 import { Card } from '@/components/common/Card'
 import { LocationBar } from '@/components/common/LocationBar'
@@ -8,7 +8,11 @@ import { ErrorState } from '@/components/common/ErrorState'
 import { EmptyState } from '@/components/common/EmptyState'
 import { RecommendationCard } from '@/components/dashboard/RecommendationCard'
 import { useMonitoringContext } from '@/hooks/monitoringContext'
-import { evaluateRecommendations } from '@/lib/monitoringService'
+import { useProfileContext } from '@/hooks/profileContext'
+import {
+  evaluatePersonalRecommendations,
+  evaluateRecommendations,
+} from '@/lib/monitoringService'
 
 export function RecommendationsPage() {
   const {
@@ -18,8 +22,10 @@ export function RecommendationsPage() {
     isStale,
     refresh: refreshMonitoring,
   } = useMonitoringContext()
+  const { profileId } = useProfileContext()
 
   const [evalState, setEvalState] = useState({ key: null, data: null, error: null })
+  const [personalState, setPersonalState] = useState({ key: null, data: null, error: null })
   const [retryTick, setRetryTick] = useState(0)
 
   const requestPayload = useMemo(() => {
@@ -42,6 +48,8 @@ export function RecommendationsPage() {
   const activeKey = monitoring
     ? `${monitoring.latitude},${monitoring.longitude},${monitoring.retrieved_at}#${retryTick}`
     : null
+
+  const personalKey = activeKey && profileId ? `${activeKey}:profile=${profileId}` : null
 
   useEffect(() => {
     if (!requestPayload || !activeKey) return
@@ -68,9 +76,42 @@ export function RecommendationsPage() {
     }
   }, [requestPayload, activeKey])
 
+  useEffect(() => {
+    if (!requestPayload || !personalKey || !profileId) return
+    const controller = new AbortController()
+    let active = true
+    evaluatePersonalRecommendations(
+      { ...requestPayload, profile_id: profileId },
+      { signal: controller.signal }
+    )
+      .then((res) => {
+        if (active) setPersonalState({ key: personalKey, data: res, error: null })
+      })
+      .catch((err) => {
+        if (!active || err?.name === 'CanceledError' || err?.name === 'AbortError') return
+        setPersonalState({
+          key: personalKey,
+          data: null,
+          error:
+            err?.response?.data?.error ||
+            err?.response?.data?.detail ||
+            err?.message ||
+            'Personal guidance unavailable.',
+        })
+      })
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [requestPayload, personalKey, profileId])
+
   const evalLoading = Boolean(activeKey) && evalState.key !== activeKey
   const evalData = evalState.key === activeKey ? evalState.data : null
   const evalError = evalState.key === activeKey ? evalState.error : null
+
+  const personalLoading = Boolean(personalKey) && personalState.key !== personalKey
+  const personalData = personalKey && personalState.key === personalKey ? personalState.data : null
+  const personalError = personalKey && personalState.key === personalKey ? personalState.error : null
 
   const loading = monitoringLoading || evalLoading
   const error = monitoringError || evalError
@@ -149,6 +190,45 @@ export function RecommendationsPage() {
             ))}
           </div>
         </div>
+      )}
+
+      {profileId && !monitoringLoading && !monitoringError && requestPayload && (
+        <section
+          aria-labelledby="for-you-heading"
+          className="space-y-4 pt-4 border-t border-border-soft"
+        >
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-emerald-soft" />
+            <h2 id="for-you-heading" className="text-base font-semibold text-mist">
+              For you
+            </h2>
+          </div>
+
+          {personalLoading ? (
+            <SkeletonLoader rows={2} />
+          ) : personalError ? (
+            <p className="text-xs text-amber rounded-lg border border-amber-soft/50 bg-surface-2 px-3 py-2">
+              Personal guidance unavailable.
+            </p>
+          ) : personalData?.recommendations?.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {personalData.recommendations.map((item) => (
+                <RecommendationCard
+                  key={`personal-${item.rule_id}`}
+                  recommendation={{
+                    ...item,
+                    adjustment_label: item.adjustment_label || 'Adjusted from general guidance',
+                  }}
+                />
+              ))}
+            </div>
+          ) : null}
+
+          <p className="text-xs text-muted-soft">
+            General guidance based on environmental conditions and your optional preferences. Not
+            medical advice.
+          </p>
+        </section>
       )}
     </div>
   )
