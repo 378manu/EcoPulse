@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   EcoPulse 2.0 Design System — Botanical Light Palette & Dark Mode Tokens
+   EcoPulse Design System — Botanical Light Palette & Dark Mode Tokens
    All tokens maintain WCAG AA (>= 4.5:1) text contrast.
    ============================================================================ */
 
@@ -18,6 +18,7 @@
 
   --accent-light: #DDEB9D;
   --accent-green: #A2C879;
+  --on-accent: #405B38;
 
   --text-primary: #405B38;       /* 7.44:1 on #FEFDF7, 7.01:1 on #FAF6EA */
   --text-secondary: #5F7546;     /* 5.00:1 on #FEFDF7, 4.72:1 on #FAF6EA (WCAG AA) */
@@ -58,6 +59,7 @@
 
   --accent-light: #2A3F25;
   --accent-green: #7BA657;
+  --on-accent: #0B120E;
 
   --text-primary: #E3EFE8;       /* 16.06:1 on #0B120E, 14.65:1 on #121D17 */
   --text-secondary: #9FB6A6;     /* 8.78:1 on #0B120E, 8.00:1 on #121D17 */
@@ -96,6 +98,7 @@
 
     --accent-light: #2A3F25;
     --accent-green: #7BA657;
+    --on-accent: #0B120E;
 
     --text-primary: #E3EFE8;
     --text-secondary: #9FB6A6;
@@ -133,6 +136,7 @@
   --color-surface-elevated: var(--surface-elevated);
   --color-accent-light: var(--accent-light);
   --color-accent-green: var(--accent-green);
+  --color-on-accent: var(--on-accent);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-border-subtle: var(--border-subtle);

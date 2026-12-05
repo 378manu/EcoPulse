@@ -44,7 +44,7 @@ export function LocationBar({ h3Index = null, loading = false, onRefresh = null 
               type="button"
               onClick={requestGeolocation}
               disabled={geoStatus === 'requesting'}
-              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-accent-green px-3.5 py-2 text-xs font-semibold text-text-primary hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-accent-green px-3.5 py-2 text-xs font-semibold text-on-accent hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
             >
               <Navigation className="w-3.5 h-3.5" />
               {geoStatus === 'requesting' ? 'Locating…' : 'Use my location'}

@@ -83,7 +83,7 @@ export function Sidebar({ open = true, onClose }) {
           inert={isMobile && !mobileOpen}
         >
           <div className="flex items-center gap-2.5 px-5 py-5 border-b border-border-subtle">
-            <div className="w-9 h-9 rounded-lg border border-accent-green bg-accent-green flex items-center justify-center text-text-primary">
+            <div className="w-9 h-9 rounded-lg border border-accent-green bg-accent-green flex items-center justify-center text-on-accent">
               <Leaf className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>

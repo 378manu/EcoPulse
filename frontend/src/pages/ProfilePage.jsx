@@ -590,7 +590,7 @@ export function ProfilePage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="min-h-[44px] rounded-lg bg-accent-green px-4 py-2 text-xs font-semibold text-text-primary hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
+                className="min-h-[44px] rounded-lg bg-accent-green px-4 py-2 text-xs font-semibold text-on-accent hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
               >
                 {submitting ? 'Saving…' : profileId ? 'Save profile changes' : 'Save profile'}
               </button>
