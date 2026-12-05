@@ -84,18 +84,21 @@ def test_collection_stores_metadata_nulls_and_deduplicates():
     tag = uuid.uuid4().hex[:8]
     loc_a = f"Test Delhi A {tag}"
     loc_b = f"Test Delhi B {tag}"
-    collected_ts = datetime(2026, 2, 1, 8, 15, 0, tzinfo=timezone.utc)
+    collected_ts = datetime(2026, 2, 1, 8, 15, int(tag[:2], 16) % 60, int(tag[2:6], 16), tzinfo=timezone.utc)
+
+    test_lat_a, test_lon_a = 28.6123, 77.2223
+    test_lat_b, test_lon_b = 28.5911, 77.0511
 
     locs_path = _write_temp_locations(
         [
-            {"id": f"a_{tag}", "name": loc_a, "district": "Test", "latitude": 28.6327, "longitude": 77.2197},
-            {"id": f"b_{tag}", "name": loc_b, "district": "Test", "latitude": 28.5845, "longitude": 77.0491},
+            {"id": f"a_{tag}", "name": loc_a, "district": "Test", "latitude": test_lat_a, "longitude": test_lon_a},
+            {"id": f"b_{tag}", "name": loc_b, "district": "Test", "latitude": test_lat_b, "longitude": test_lon_b},
         ]
     )
 
     class MockWeatherProvider(OpenMeteoProvider):
         async def fetch(self, latitude: float, longitude: float, **kwargs: Any) -> ProviderResult:
-            if abs(latitude - 28.5845) < 1e-4:
+            if abs(latitude - test_lat_b) < 1e-4:
                 raise IngestionError("Simulated weather failure", provider="open-meteo", status_code=503)
             payload = {
                 "current": {
@@ -124,7 +127,7 @@ def test_collection_stores_metadata_nulls_and_deduplicates():
 
     class MockAQProvider(OpenMeteoAirQualityProvider):
         async def fetch(self, latitude: float, longitude: float, **kwargs: Any) -> ProviderResult:
-            if abs(latitude - 28.5845) < 1e-4:
+            if abs(latitude - test_lat_b) < 1e-4:
                 raise IngestionError("Simulated AQ failure", provider="open-meteo-air-quality", status_code=503)
             payload = {
                 "current": {
@@ -193,7 +196,7 @@ def test_collection_stores_metadata_nulls_and_deduplicates():
         try:
             loc_row = session.query(Location).filter_by(name=loc_a).first()
             check("Location row stored with name", loc_row is not None and loc_row.name == loc_a)
-            expected_h3 = latlng_to_cell(28.6327, 77.2197, DEFAULT_RESOLUTION)
+            expected_h3 = latlng_to_cell(test_lat_a, test_lon_a, DEFAULT_RESOLUTION)
 
             obs_rows = (
                 session.query(EnvironmentalObservation)

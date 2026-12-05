@@ -330,16 +330,23 @@ def _get_or_create_location(session: Session, location_entry: dict[str, Any]) ->
 
     loc = (
         session.query(Location)
-        .filter_by(latitude=lat, longitude=lon, location_type="delhi_snapshot")
+        .filter_by(name=name, location_type="delhi_snapshot")
         .first()
     )
     if loc is None:
-        loc = session.query(Location).filter_by(latitude=lat, longitude=lon).first()
-        if loc is not None and loc.name != name:
+        loc = (
+            session.query(Location)
+            .filter_by(latitude=lat, longitude=lon)
+            .first()
+        )
+        if loc is not None and loc.name.startswith("Point ("):
             loc.name = name
+            loc.location_type = "delhi_snapshot"
             loc.city = "Delhi"
             loc.region = district
             session.flush()
+        elif loc is not None and loc.name != name:
+            loc = None
     if loc is None:
         loc = Location(
             name=name,
