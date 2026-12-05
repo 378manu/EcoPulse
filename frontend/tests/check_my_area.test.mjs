@@ -233,7 +233,6 @@ try {
     'What you should do',
     'The air and heat',
     'Quick explanation',
-    'Where this came from',
     'This is general information, not medical advice.',
   ]
   let prevIndex = -1
@@ -242,6 +241,7 @@ try {
     assert.ok(idx > prevIndex, `Expected "${heading}" after previous section in panel output`)
     prevIndex = idx
   }
+  assert.ok(!resultsHtml.includes('Where this came from'))
   assert.ok(resultsHtml.includes('Conditions look comfortable'))
   assert.ok(resultsHtml.includes('Prototype index. Not a medical score.'))
   assert.ok(resultsHtml.includes('Fine dust (PM2.5)'))

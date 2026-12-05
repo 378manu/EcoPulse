@@ -1,6 +1,5 @@
 import {
   Check,
-  ChevronDown,
   Loader2,
   MapPin,
   RefreshCw,
@@ -183,27 +182,6 @@ export function CheckMyAreaPanel({
           .trim()
       : null
 
-  const provenanceRows = []
-  const seenSources = new Set()
-  for (const [key, metric] of [
-    ...Object.entries(weather),
-    ...Object.entries(airQuality),
-  ]) {
-    if (!metric) continue
-    const sourceText = metric.source_label || metric.source
-    const ts = metric.timestamp ? new Date(metric.timestamp).toLocaleString() : 'Not available'
-    const badge = formatMeasurementBadge(metric.measurement_type)
-    const rowKey = `${sourceText || key}|${badge}|${ts}`
-    if (!seenSources.has(rowKey)) {
-      seenSources.add(rowKey)
-      provenanceRows.push({
-        label: sourceText || key,
-        badge,
-        timestamp: ts,
-      })
-    }
-  }
-
   return (
     <section
       aria-live="polite"
@@ -374,7 +352,7 @@ export function CheckMyAreaPanel({
           </section>
 
           {/* 5. Quick explanation */}
-          <section aria-labelledby="check-explain-heading" className="space-y-3 border-b border-border-subtle pb-5">
+          <section aria-labelledby="check-explain-heading" className="space-y-3">
             <h2 id="check-explain-heading" className="text-xl font-bold text-text-primary">
               Quick explanation
             </h2>
@@ -394,44 +372,7 @@ export function CheckMyAreaPanel({
             )}
           </section>
 
-          {/* 6. Where this came from */}
-          <section aria-labelledby="check-sources-heading" className="space-y-2">
-            <details className="rounded-xl border border-border-subtle bg-background p-4 group">
-              <summary
-                id="check-sources-heading"
-                className="flex items-center justify-between gap-2 min-h-[44px] cursor-pointer text-base font-semibold text-text-primary list-none"
-              >
-                <span>Where this came from</span>
-                <ChevronDown className="w-4 h-4 text-text-primary transition-transform group-open:rotate-180" />
-              </summary>
-              <div className="mt-3 space-y-2 border-t border-border-muted pt-3 text-xs text-text-secondary">
-                {monitoring?.h3_index && (
-                  <p>
-                    Area grid cell (H3): <code className="font-mono text-text-primary">{monitoring.h3_index}</code>
-                  </p>
-                )}
-                {monitoring?.retrieved_at && (
-                  <p>
-                    Checked at: {new Date(monitoring.retrieved_at).toLocaleString()}
-                  </p>
-                )}
-                {provenanceRows.length > 0 ? (
-                  <ul className="space-y-1.5">
-                    {provenanceRows.map((row) => (
-                      <li key={`${row.label}-${row.badge}-${row.timestamp}`}>
-                        <span className="font-medium text-text-primary">{row.label}</span> ({row.badge}) ·{' '}
-                        {row.timestamp}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>Source details unavailable right now.</p>
-                )}
-              </div>
-            </details>
-          </section>
-
-          {/* 7. Footer note */}
+          {/* 6. Footer note */}
           <p className="text-base text-text-primary border-t border-border-subtle pt-4">
             This is general information, not medical advice.
           </p>
