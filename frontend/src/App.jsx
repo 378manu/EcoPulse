@@ -7,6 +7,7 @@ import RecommendationsPage from '@/pages/RecommendationsPage'
 import RiskMapPage from '@/pages/RiskMapPage'
 import CSIPage from '@/pages/CSIPage'
 import ExplanationPage from '@/pages/ExplanationPage'
+import ProfilePage from '@/pages/ProfilePage'
 import NotFoundPage from '@/pages/NotFoundPage'
 
 class ErrorBoundary extends Component {
@@ -56,6 +57,7 @@ export function App() {
           <Route path="risk-map" element={<RiskMapPage />} />
           <Route path="csi" element={<CSIPage />} />
           <Route path="explanation" element={<ExplanationPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="map" element={<Navigate to="/risk-map" replace />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

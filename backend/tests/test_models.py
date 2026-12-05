@@ -21,6 +21,7 @@ def test_models_import():
         EnvironmentalObservation,
         Location,
         RecommendationLog,
+        UserProfile,
     )
 
     classes = [
@@ -30,8 +31,9 @@ def test_models_import():
         CellRiskResult,
         CSIResult,
         RecommendationLog,
+        UserProfile,
     ]
-    assert len(classes) == 6
+    assert len(classes) == 7
     for cls in classes:
         assert cls.__name__
 
@@ -45,6 +47,7 @@ def test_model_table_names():
         EnvironmentalObservation,
         Location,
         RecommendationLog,
+        UserProfile,
     )
 
     expected = {
@@ -54,6 +57,7 @@ def test_model_table_names():
         CellRiskResult: "cell_risk_result",
         CSIResult: "csi_result",
         RecommendationLog: "recommendation_log",
+        UserProfile: "user_profiles",
     }
     for cls, tablename in expected.items():
         assert cls.__tablename__ == tablename
@@ -72,6 +76,7 @@ def test_model_metadata_registered():
         "cell_risk_result",
         "csi_result",
         "recommendation_log",
+        "user_profiles",
     }
     assert metadata_tables == expected_tables
 
@@ -181,12 +186,24 @@ def test_migration_has_all_tables():
         "versions",
     )
     combined = ""
-    for name in ("1a2b3c4d5e6f_initial_schema.py", "7c3a9b2e1f04_add_cell_and_csi_results.py"):
+    for name in (
+        "1a2b3c4d5e6f_initial_schema.py",
+        "7c3a9b2e1f04_add_cell_and_csi_results.py",
+        "d4f8a2c1e6b9_add_user_profiles_table.py",
+    ):
         with open(os.path.join(versions_dir, name), "r", encoding="utf-8") as f:
             combined += f.read()
 
     create_table_blocks = re.findall(r'op\.create_table\(\s*"([^"]+)"', combined)
-    for table in ("data_source", "location", "environmental_observation", "cell_risk_result", "csi_result", "recommendation_log"):
+    for table in (
+        "data_source",
+        "location",
+        "environmental_observation",
+        "cell_risk_result",
+        "csi_result",
+        "recommendation_log",
+        "user_profiles",
+    ):
         assert table in create_table_blocks, f"Table {table} missing from migrations"
 
 
@@ -217,7 +234,7 @@ def test_migration_matches_database():
         return
 
     assert row is not None, "No alembic_version row"
-    assert row[0] == "9e4b1c8d2a10", f"Expected head 9e4b1c8d2a10, got {row[0]}"
+    assert row[0] == "d4f8a2c1e6b9", f"Expected head d4f8a2c1e6b9, got {row[0]}"
 
     expected = sorted(
         [
@@ -227,6 +244,7 @@ def test_migration_matches_database():
             "environmental_observation",
             "location",
             "recommendation_log",
+            "user_profiles",
         ]
     )
     assert tables == expected, f"Tables {tables} != {expected}"

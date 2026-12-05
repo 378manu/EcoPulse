@@ -5,6 +5,7 @@ import {
   Map,
   Gauge,
   Sparkles,
+  User,
   ArrowRight,
   MapPin,
 } from 'lucide-react'
@@ -52,6 +53,14 @@ const FEATURE_CARDS = [
     description:
       'See one coordinated list of deterministic rule-based actions with the exact rule ID and threshold that triggered each card.',
     icon: ShieldCheck,
+  },
+  {
+    to: '/profile',
+    feature: 'Feature 2',
+    title: 'Personal Environmental Profile',
+    description:
+      'Optionally save your outdoor activity level, travel mode, and consent-guarded preferences to tailor general guidance.',
+    icon: User,
   },
 ]
 

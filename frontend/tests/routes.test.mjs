@@ -58,6 +58,7 @@ const ROUTES_TO_CHECK = [
   { path: '/risk-map', expectedText: 'Not a medical tool' },
   { path: '/csi', expectedText: 'Not a medical tool' },
   { path: '/explanation', expectedText: 'Not a medical tool' },
+  { path: '/profile', expectedText: 'Your profile is optional.' },
 ]
 
 const vite = await createServer({

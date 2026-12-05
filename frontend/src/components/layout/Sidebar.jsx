@@ -7,6 +7,7 @@ import {
   Map,
   Gauge,
   Sparkles,
+  User,
   Menu,
   X,
 } from 'lucide-react'
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { to: '/risk-map', label: 'H3 Risk Map', shortLabel: 'Map', icon: Map },
   { to: '/csi', label: 'CSI Score', shortLabel: 'CSI', icon: Gauge },
   { to: '/explanation', label: 'AI Explanation', shortLabel: 'Explain', icon: Sparkles },
+  { to: '/profile', label: 'Profile (Optional)', shortLabel: 'Profile', icon: User },
 ]
 
 function navLinkClass({ isActive }) {
@@ -122,7 +124,7 @@ export function Sidebar({ open = true, onClose }) {
           <div className="px-4 py-4 border-t border-border">
             <div className="flex items-center gap-3 text-xs">
               <div className="w-2 h-2 rounded-full bg-emerald-soft animate-pulse" />
-              <span className="text-muted">5 active features</span>
+              <span className="text-muted">7 active features</span>
             </div>
           </div>
         </aside>
@@ -149,7 +151,7 @@ export function Sidebar({ open = true, onClose }) {
         aria-label="Mobile navigation"
         className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-surface/95 backdrop-blur-md lg:hidden"
       >
-        <div className="grid grid-cols-6 gap-0.5 px-1 py-1.5">
+        <div className="grid grid-cols-7 gap-0.5 px-1 py-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon
             const active = isActiveClass(item.to, location.pathname)
