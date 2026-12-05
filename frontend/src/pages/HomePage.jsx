@@ -16,7 +16,9 @@ import {
 } from 'lucide-react'
 import { SectionTitle } from '@/components/common/SectionTitle'
 import { Card, CardContent } from '@/components/common/Card'
+import { CheckMyAreaPanel } from '@/components/home/CheckMyAreaPanel'
 import { useLocationContext } from '@/hooks/locationContext'
+import { useCheckMyArea } from '@/hooks/useCheckMyArea'
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -90,13 +92,31 @@ const FEATURE_CARDS = [
   },
 ]
 
-export function HomePage() {
-  const { location } = useLocationContext()
+export function HomePage({ areaCheckServices } = {}) {
+  const locationContext = useLocationContext()
+  const { location, selectLocation, setManualCoordinates } = locationContext
+  const areaCheck = useCheckMyArea({
+    locationContext,
+    services: areaCheckServices,
+  })
+
+  const handleSelectManualArea = (lat, lng, meta) => {
+    if (meta?.id && meta.source === 'preset') {
+      selectLocation(meta.id)
+    } else if (setManualCoordinates) {
+      setManualCoordinates(lat, lng, meta?.name || 'Selected area', {
+        district: meta?.district,
+        exactAddress: meta?.exactAddress,
+        source: 'manual',
+      })
+    }
+    areaCheck.runForCoordinates(lat, lng, meta)
+  }
 
   return (
     <div className="space-y-8">
       <section className="rounded-2xl border border-border-subtle bg-surface p-6 sm:p-8 shadow-card">
-        <div className="max-w-3xl space-y-4">
+        <div className="max-w-3xl space-y-5">
           <div className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-accent-light px-3 py-1 text-xs font-medium text-text-primary">
             <MapPin className="w-3.5 h-3.5 shrink-0" />
             <span>
@@ -121,28 +141,56 @@ export function HomePage() {
             Understand your neighbourhood&apos;s environment
           </h1>
 
-          <p className="text-sm text-text-secondary leading-relaxed max-w-2xl">
+          <p className="text-base text-text-secondary leading-relaxed max-w-2xl">
             EcoPulse brings local weather, air quality, neighbourhood risk zones, and everyday
             precautions together in one calm view.
           </p>
 
+          <div className="space-y-2 pt-1">
+            <button
+              type="button"
+              onClick={areaCheck.checkMyAreaNow}
+              disabled={areaCheck.isLoading}
+              className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto rounded-xl bg-accent-green px-6 py-3 text-base font-semibold text-on-accent hover:opacity-90 transition-opacity disabled:opacity-70 cursor-pointer shadow-card"
+            >
+              <MapPin className="w-5 h-5 shrink-0" />
+              Check my area now
+            </button>
+            <p className="text-sm text-text-secondary">
+              Takes a few seconds. Uses your location if you allow it.
+            </p>
+          </div>
+
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
               to="/monitoring"
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg bg-accent-green px-4 py-2 text-xs font-semibold text-on-accent hover:opacity-90 transition-opacity"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-text-primary bg-transparent px-4 py-2 text-sm font-medium text-text-primary hover:bg-accent-light transition-colors"
             >
               Open Location Monitoring
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/risk-map"
-              className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-text-primary bg-transparent px-4 py-2 text-xs font-medium text-text-primary hover:bg-accent-light transition-colors"
+              className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-text-primary bg-transparent px-4 py-2 text-sm font-medium text-text-primary hover:bg-accent-light transition-colors"
             >
               Explore Risk Map
             </Link>
           </div>
         </div>
       </section>
+
+      <CheckMyAreaPanel
+        phase={areaCheck.phase}
+        isLoading={areaCheck.isLoading}
+        showPicker={areaCheck.showPicker}
+        setShowPicker={areaCheck.setShowPicker}
+        deniedMessage={areaCheck.deniedMessage}
+        checkedLocation={areaCheck.checkedLocation}
+        currentLocation={location}
+        results={areaCheck.results}
+        onSelectLocation={handleSelectManualArea}
+        onRetry={areaCheck.retry}
+      />
 
       <section className="space-y-4">
         <SectionTitle

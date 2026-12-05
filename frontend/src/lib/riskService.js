@@ -196,6 +196,19 @@ export async function fetchRiskCells({ limit = 200, offset = 0, latitude, longit
 }
 
 /**
+ * Fetch per-cell Compound Stress Index (CSI) summary from the backend API.
+ */
+export async function fetchCompoundStress({ resolution, hoursBack = 24, signal } = {}) {
+  const params = { hours_back: hoursBack }
+  if (resolution != null) params.resolution = resolution
+  const { data } = await api.get(`${API_PREFIX}/environmental-risk/compound-stress`, {
+    params,
+    signal,
+  })
+  return data?.data ?? null
+}
+
+/**
  * Fetch hotspot list from the backend API.
  */
 export async function fetchHotspots() {
