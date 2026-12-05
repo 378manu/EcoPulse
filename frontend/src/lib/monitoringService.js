@@ -11,11 +11,11 @@ const API_PREFIX = '/api/v1'
  * Fetch current weather & model-based air quality from Open-Meteo via backend,
  * persist observations in PostgreSQL, and receive backend CSI + recommendations.
  */
-export async function fetchLocationMonitoring(latitude, longitude, { signal } = {}) {
+export async function fetchLocationMonitoring(latitude, longitude, { signal, timeout = 6000 } = {}) {
   const { data } = await api.post(
     `${API_PREFIX}/monitoring/location`,
     { latitude: Number(latitude), longitude: Number(longitude) },
-    { signal, timeout: 25000 }
+    { signal, timeout }
   )
   return data?.data ?? null
 }
@@ -29,6 +29,27 @@ export async function fetchLatestStoredMonitoring(latitude, longitude, { radiusK
     signal,
   })
   return data?.data ?? null
+}
+
+/**
+ * Fetch live monitoring and automatically fall back to latest stored backend
+ * observations (GET /api/v1/monitoring/latest) if live ingestion times out or
+ * upstream Open-Meteo is rate-limited.
+ */
+export async function fetchMonitoringWithStoredFallback(
+  latitude,
+  longitude,
+  { radiusKm = 50, signal } = {}
+) {
+  try {
+    const live = await fetchLocationMonitoring(latitude, longitude, { signal, timeout: 6000 })
+    if (live) return live
+  } catch (err) {
+    if (err?.name === 'CanceledError' || err?.name === 'AbortError' || signal?.aborted) {
+      throw err
+    }
+  }
+  return await fetchLatestStoredMonitoring(latitude, longitude, { radiusKm, signal })
 }
 
 /**

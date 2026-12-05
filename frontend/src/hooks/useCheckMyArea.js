@@ -2,12 +2,12 @@ import { useState, useCallback, useRef } from 'react'
 import {
   evaluateRecommendations,
   explainEnvironmentalRisk,
-  fetchLocationMonitoring,
+  fetchMonitoringWithStoredFallback,
 } from '@/lib/monitoringService'
 import { fetchCompoundStress } from '@/lib/riskService'
 
 const DEFAULT_SERVICES = {
-  fetchMonitoring: fetchLocationMonitoring,
+  fetchMonitoring: fetchMonitoringWithStoredFallback,
   fetchCsi: fetchCompoundStress,
   evaluateRecommendations,
   explainRisk: explainEnvironmentalRisk,

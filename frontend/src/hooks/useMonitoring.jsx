@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
 import { useLocationContext } from '@/hooks/locationContext'
 import { MonitoringContext } from '@/hooks/monitoringContext'
-import { fetchLocationMonitoring } from '@/lib/monitoringService'
+import { fetchMonitoringWithStoredFallback } from '@/lib/monitoringService'
 
 const STALE_THRESHOLD_MS = 2 * 60 * 60 * 1000 // 2 hours
 
@@ -45,7 +45,7 @@ export function MonitoringProvider({ children }) {
   useEffect(() => {
     const controller = new AbortController()
     let active = true
-    fetchLocationMonitoring(location.lat, location.lng, { signal: controller.signal })
+    fetchMonitoringWithStoredFallback(location.lat, location.lng, { signal: controller.signal })
       .then((result) => {
         if (active) {
           setFetchState({ key: activeKey, monitoring: result, error: null })
