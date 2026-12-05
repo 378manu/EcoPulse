@@ -12,7 +12,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
 
-export const NAV_ITEMS = [
+const NAV_ITEMS = [
   { to: '/', label: 'Home', shortLabel: 'Home', icon: Home },
   { to: '/monitoring', label: 'Monitoring', shortLabel: 'Monitor', icon: Activity },
   { to: '/recommendations', label: 'Recommendations', shortLabel: 'Actions', icon: ShieldCheck },
@@ -38,10 +38,14 @@ export function Sidebar({ open = true, onClose }) {
   const location = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [isMobile, setIsMobile] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(max-width: 1023px)').matches
   )
 
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
     const mediaQuery = window.matchMedia('(max-width: 1023px)')
     const updateIsMobile = (event) => setIsMobile(event.matches)
     mediaQuery.addEventListener('change', updateIsMobile)

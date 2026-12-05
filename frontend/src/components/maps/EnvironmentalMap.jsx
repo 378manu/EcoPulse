@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css'
 import { cn } from '@/utils/cn'
 import { X, Hexagon, Info, AlertCircle, RefreshCw, Database, Clock } from 'lucide-react'
 import { RISK_METRICS, scoreColor, fetchGeoJsonCells, fetchHotspots } from '@/lib/riskService'
+import { SkeletonLoader } from '@/components/common/SkeletonLoader'
 
 function getScore(props, metric) {
   if (!props || metric === 'none') return null
@@ -483,14 +484,16 @@ export function EnvironmentalMap({
   if (loading && validFeatures.length === 0) {
     return (
       <div
-        className={cn('relative w-full rounded-xl border border-border overflow-hidden', className)}
+        className={cn('relative w-full rounded-xl border border-border overflow-hidden bg-surface p-6', className)}
         style={containerStyle}
       >
-        <div className="absolute inset-0 flex items-center justify-center bg-surface">
-          <div className="text-center text-muted text-xs">
-            <Hexagon className="w-8 h-8 mx-auto mb-2 animate-spin text-emerald-500" />
-            <p>Loading H3 environmental risk cells…</p>
+        <div className="flex h-full flex-col justify-between gap-4">
+          <div className="flex items-center gap-2 text-xs text-muted">
+            <Hexagon className="w-4 h-4 animate-spin text-emerald-500" />
+            <span>Loading H3 environmental risk cells…</span>
           </div>
+          <SkeletonLoader rows={6} height="h-12" />
+          <div className="h-4 w-48 rounded bg-surface-2 animate-pulse" />
         </div>
       </div>
     )
@@ -579,6 +582,13 @@ export function EnvironmentalMap({
               <RefreshCw className="w-3 h-3" />
               Retry
             </button>
+          </div>
+        )}
+
+        {!loading && !loadError && validFeatures.length === 0 && (
+          <div className="flex items-center gap-2 bg-surface/95 backdrop-blur-sm px-3 py-2 rounded border border-border-soft shadow-lg text-xs text-mist">
+            <Info className="w-3.5 h-3.5 shrink-0 text-amber" />
+            <span>No stored H3 cells with observations found near this location yet.</span>
           </div>
         )}
       </div>
