@@ -38,3 +38,47 @@ export async function evaluateRecommendations(payload, { signal } = {}) {
   const { data } = await api.post(`${API_PREFIX}/recommendations/evaluate`, payload, { signal })
   return data?.data ?? null
 }
+
+/**
+ * Request a validated plain-language AI explanation from the backend.
+ * Always returns structured_data even if LLM is unavailable.
+ */
+export async function explainEnvironmentalRisk(monitoring, { signal } = {}) {
+  if (!monitoring) return null
+
+  const sources = Array.from(
+    new Set(
+      [
+        ...Object.values(monitoring.weather || {}),
+        ...Object.values(monitoring.air_quality || {}),
+      ]
+        .filter((m) => m && m.status === 'available' && m.source)
+        .map((m) => `${m.source} (${m.measurement_type})`)
+    )
+  )
+
+  const hasUnavailable = [
+    ...Object.values(monitoring.weather || {}),
+    ...Object.values(monitoring.air_quality || {}),
+  ].some((m) => m && m.status !== 'available')
+
+  const payload = {
+    latitude: monitoring.latitude,
+    longitude: monitoring.longitude,
+    h3_index: monitoring.h3_index,
+    weather: monitoring.weather || {},
+    air_quality: monitoring.air_quality || {},
+    air_pollution_risk: monitoring.risk?.air_pollution_risk || null,
+    heat_stress_risk: monitoring.risk?.heat_stress_risk || null,
+    compound_stress: monitoring.risk?.compound_stress || null,
+    data_status: hasUnavailable ? 'partial' : 'available',
+    sources,
+    timestamp: monitoring.retrieved_at || null,
+  }
+
+  const { data } = await api.post(`${API_PREFIX}/environmental-risk/explain`, payload, {
+    signal,
+    timeout: 25000,
+  })
+  return data?.data ?? null
+}

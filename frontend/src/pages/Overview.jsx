@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/common/EmptyState'
 import { CompoundStressCard } from '@/components/dashboard/CompoundStressCard'
 import { RecommendationCard } from '@/components/dashboard/RecommendationCard'
 import { LocationMonitoringCards } from '@/components/dashboard/LocationMonitoringCards'
+import { AIExplanationCard } from '@/components/dashboard/AIExplanationCard'
 import { EnvironmentalMap } from '@/components/maps/EnvironmentalMap'
 import { useLocationContext } from '@/hooks/locationContext'
 import { fetchLocationMonitoring } from '@/lib/monitoringService'
@@ -284,6 +285,8 @@ export function OverviewPage() {
               <CompoundStressCard compoundStress={compoundStress} />
             </div>
           </div>
+
+          <AIExplanationCard monitoring={monitoring} />
 
           <section className="space-y-4">
             <SectionTitle

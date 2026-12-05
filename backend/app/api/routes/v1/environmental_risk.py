@@ -13,6 +13,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
+from backend.app.schemas.ai_explanation import (
+    ExplainRiskData,
+    ExplainRiskRequest,
+    ExplainRiskResponse,
+)
+from backend.app.services.ai import explain_environmental_risk
 from backend.app.services.geospatial.h3_service import DEFAULT_RESOLUTION
 from backend.app.services.geospatial.cell_service import build_cell_risk_data
 from backend.app.services.risk.hotspot_detection import detect_hotspots
@@ -154,3 +160,21 @@ def hotspots(
             "methodology": hotspots["methodology"],
         },
     }
+
+
+@router.post(
+    "/explain",
+    response_model=ExplainRiskResponse,
+    summary="Generate a validated plain-language AI explanation of structured risk data",
+)
+async def explain_risk(body: ExplainRiskRequest):
+    """Explain backend-computed environmental values, risk scores, and CSI in
+    plain language using Gemini (if configured).
+
+    Strict data integrity: only structured backend data is sent to the LLM,
+    responses containing numbers not present in the input are rejected, and if
+    the LLM is unavailable the structured data is still returned with an
+    explicit unavailability message.
+    """
+    result = await explain_environmental_risk(body.model_dump())
+    return ExplainRiskResponse(ok=True, data=ExplainRiskData(**result))
