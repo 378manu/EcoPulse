@@ -1,37 +1,183 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   EcoPulse 2.0 Design System — Botanical Light Palette & Dark Mode Tokens
+   All tokens maintain WCAG AA (>= 4.5:1) text contrast.
+   ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Core Brand Palette */
+  --background: #FEFDF7;
+  --surface: #FAF6EA;
+  --surface-elevated: #F3EEDC;
+  --border-subtle: #DDEB9D;
+  --border-muted: #D5D1C2;
+
+  --accent-light: #DDEB9D;
+  --accent-green: #A2C879;
+
+  --text-primary: #405B38;       /* 7.44:1 on #FEFDF7, 7.01:1 on #FAF6EA */
+  --text-secondary: #5F7546;     /* 5.00:1 on #FEFDF7, 4.72:1 on #FAF6EA (WCAG AA) */
+
+  /* Muted Risk Colour Scale (paired with explicit text & high-contrast labels) */
+  --risk-low: #DDEB9D;
+  --risk-low-text: #405B38;      /* 5.93:1 on #DDEB9D */
+  --risk-moderate: #EEDB95;
+  --risk-moderate-text: #405B38; /* 5.49:1 on #EEDB95 */
+  --risk-high: #EBC899;
+  --risk-high-text: #405B38;     /* 4.78:1 on #EBC899 */
+  --risk-very-high: #9C4E3B;
+  --risk-very-high-alt: #C26D54;
+  --risk-very-high-text: #FEFDF7;/* 5.78:1 on #9C4E3B */
+  --risk-very-high-tint: #F3DDD6;
+  --risk-very-high-tint-text: #405B38; /* 5.82:1 on #F3DDD6 */
+  --risk-insufficient: #E6E1D3;
+  --risk-insufficient-stroke: #5F7546;
+  --risk-insufficient-text: #405B38; /* 5.80:1 on #E6E1D3 */
+
+  /* Semantic Elevation & Overlays */
+  --shadow-card-token: 0 1px 3px 0 rgb(64 91 56 / 0.08), 0 1px 2px -1px rgb(64 91 56 / 0.06);
+  --shadow-panel-token: 0 10px 18px -4px rgb(64 91 56 / 0.12), 0 4px 6px -4px rgb(64 91 56 / 0.08);
+  --shadow-elevated-token: 0 20px 25px -5px rgb(64 91 56 / 0.15), 0 8px 10px -6px rgb(64 91 56 / 0.08);
+  --backdrop-overlay: rgba(64, 91, 56, 0.28);
+  --map-attribution-bg: rgba(254, 253, 247, 0.85);
+}
+
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #0B120E;
+  --surface: #121D17;
+  --surface-elevated: #18271E;
+  --border-subtle: #2A3F25;
+  --border-muted: #243429;
+
+  --accent-light: #2A3F25;
+  --accent-green: #7BA657;
+
+  --text-primary: #E3EFE8;       /* 16.06:1 on #0B120E, 14.65:1 on #121D17 */
+  --text-secondary: #9FB6A6;     /* 8.78:1 on #0B120E, 8.00:1 on #121D17 */
+
+  --risk-low: #2A3F25;
+  --risk-low-text: #E3EFE8;      /* 9.68:1 */
+  --risk-moderate: #4A401F;
+  --risk-moderate-text: #FAF6EA; /* 9.51:1 */
+  --risk-high: #573B23;
+  --risk-high-text: #FAF6EA;     /* 9.46:1 */
+  --risk-very-high: #7C382B;
+  --risk-very-high-alt: #C26D54;
+  --risk-very-high-text: #FEFDF7;/* 8.39:1 */
+  --risk-very-high-tint: #3D201A;
+  --risk-very-high-tint-text: #FEFDF7;
+  --risk-insufficient: #2B332C;
+  --risk-insufficient-stroke: #9FB6A6;
+  --risk-insufficient-text: #E3EFE8; /* 11.02:1 */
+
+  --shadow-card-token: 0 1px 3px 0 rgb(0 0 0 / 0.45), 0 1px 2px -1px rgb(0 0 0 / 0.45);
+  --shadow-panel-token: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.45);
+  --shadow-elevated-token: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.45);
+  --backdrop-overlay: rgba(0, 0, 0, 0.55);
+  --map-attribution-bg: rgba(11, 18, 14, 0.75);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --background: #0B120E;
+    --surface: #121D17;
+    --surface-elevated: #18271E;
+    --border-subtle: #2A3F25;
+    --border-muted: #243429;
+
+    --accent-light: #2A3F25;
+    --accent-green: #7BA657;
+
+    --text-primary: #E3EFE8;
+    --text-secondary: #9FB6A6;
+
+    --risk-low: #2A3F25;
+    --risk-low-text: #E3EFE8;
+    --risk-moderate: #4A401F;
+    --risk-moderate-text: #FAF6EA;
+    --risk-high: #573B23;
+    --risk-high-text: #FAF6EA;
+    --risk-very-high: #7C382B;
+    --risk-very-high-alt: #C26D54;
+    --risk-very-high-text: #FEFDF7;
+    --risk-very-high-tint: #3D201A;
+    --risk-very-high-tint-text: #FEFDF7;
+    --risk-insufficient: #2B332C;
+    --risk-insufficient-stroke: #9FB6A6;
+    --risk-insufficient-text: #E3EFE8;
+
+    --shadow-card-token: 0 1px 3px 0 rgb(0 0 0 / 0.45), 0 1px 2px -1px rgb(0 0 0 / 0.45);
+    --shadow-panel-token: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.45);
+    --shadow-elevated-token: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.45);
+    --backdrop-overlay: rgba(0, 0, 0, 0.55);
+    --map-attribution-bg: rgba(11, 18, 14, 0.75);
+  }
+}
+
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
-  --color-canvas: #070c0a;
-  --color-surface: #0d1714;
-  --color-surface-2: #111e19;
-  --color-surface-3: #162620;
-  --color-border: #1d2c25;
-  --color-border-soft: #21322b;
+  /* Named EcoPulse Design Tokens */
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-accent-light: var(--accent-light);
+  --color-accent-green: var(--accent-green);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-muted: var(--border-muted);
 
-  --color-emerald: #10b981;
-  --color-emerald-deep: #0d936e;
-  --color-emerald-soft: #34d399;
-  --color-emerald-glow: rgba(52, 211, 153, 0.22);
-  --color-emerald-subtle: rgba(16, 185, 129, 0.10);
+  /* Muted Risk Scale Tokens */
+  --color-risk-low: var(--risk-low);
+  --color-risk-low-text: var(--risk-low-text);
+  --color-risk-moderate: var(--risk-moderate);
+  --color-risk-moderate-text: var(--risk-moderate-text);
+  --color-risk-high: var(--risk-high);
+  --color-risk-high-text: var(--risk-high-text);
+  --color-risk-very-high: var(--risk-very-high);
+  --color-risk-very-high-alt: var(--risk-very-high-alt);
+  --color-risk-very-high-text: var(--risk-very-high-text);
+  --color-risk-very-high-tint: var(--risk-very-high-tint);
+  --color-risk-very-high-tint-text: var(--risk-very-high-tint-text);
+  --color-risk-insufficient: var(--risk-insufficient);
+  --color-risk-insufficient-stroke: var(--risk-insufficient-stroke);
+  --color-risk-insufficient-text: var(--risk-insufficient-text);
 
-  --color-mist: #dbe7e1;
-  --color-mist-soft: #b8cbc1;
-  --color-muted: #8ba79a;
-  --color-muted-soft: #6a8376;
+  /* Transitional Compatibility Aliases (for unmigrated components until Steps 3-6) */
+  --color-canvas: var(--background);
+  --color-surface-2: var(--surface-elevated);
+  --color-surface-3: var(--accent-light);
+  --color-border: var(--border-subtle);
+  --color-border-soft: var(--border-muted);
+  --color-emerald: var(--accent-green);
+  --color-emerald-deep: var(--text-primary);
+  --color-emerald-soft: var(--text-primary);
+  --color-emerald-subtle: var(--accent-light);
+  --color-mist: var(--text-primary);
+  --color-mist-soft: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-muted-soft: var(--text-secondary);
+  --color-amber: var(--text-primary);
+  --color-amber-soft: var(--risk-moderate);
+  --color-rose: var(--risk-very-high-tint-text);
+  --color-rose-soft: var(--risk-very-high-tint);
+  --color-indigo: var(--text-primary);
+  --color-indigo-soft: var(--risk-insufficient);
 
-  --color-amber: #f59e0b;
-  --color-amber-soft: rgba(245, 158, 11, 0.12);
-  --color-rose: #f43f5e;
-  --color-rose-soft: rgba(244, 63, 94, 0.12);
-  --color-indigo: #818cf8;
-  --color-indigo-soft: rgba(129, 140, 248, 0.12);
-
-  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.45), 0 1px 2px -1px rgb(0 0 0 / 0.45);
-  --shadow-panel: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.45);
-  --shadow-elevated: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.45);
+  --shadow-card: var(--shadow-card-token);
+  --shadow-panel: var(--shadow-panel-token);
+  --shadow-elevated: var(--shadow-elevated-token);
 }
 
 html, body, #root {
@@ -41,8 +187,8 @@ html, body, #root {
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background-color: var(--color-canvas);
-  color: var(--color-mist);
+  background-color: var(--background);
+  color: var(--text-primary);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -53,11 +199,10 @@ a {
   text-decoration: none;
 }
 
-button {
-  font-family: inherit;
-}
-
-input, select, textarea {
+button,
+input,
+select,
+textarea {
   font-family: inherit;
 }
 
@@ -65,45 +210,60 @@ input, select, textarea {
   box-sizing: border-box;
 }
 
-/* Focus rings */
+/* High-contrast focus rings using --text-primary */
 *:focus-visible {
-  outline: 2px solid var(--color-emerald-soft);
+  outline: 2px solid var(--text-primary);
   outline-offset: 2px;
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: var(--color-surface); }
-::-webkit-scrollbar-thumb { background: var(--color-surface-3); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+::-webkit-scrollbar-track { background: var(--surface); }
+::-webkit-scrollbar-thumb { background: var(--border-muted); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+/* Non-colour hatched pattern helper for insufficient-data swatches/areas */
+.risk-hatched {
+  background-color: var(--risk-insufficient);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    color-mix(in srgb, var(--risk-insufficient-stroke) 28%, transparent) 4px,
+    color-mix(in srgb, var(--risk-insufficient-stroke) 28%, transparent) 6px
+  );
+  border-color: var(--risk-insufficient-stroke);
+  color: var(--risk-insufficient-text);
+}
 
 /* Leaflet overrides */
 .leaflet-container {
   width: 100%;
   height: 100%;
   z-index: 0;
-  background: var(--color-surface);
+  background: var(--surface);
+  font-family: var(--font-sans);
 }
-.leaflet-container a { color: var(--color-mist-soft); }
+.leaflet-container a { color: var(--text-primary); }
 .leaflet-popup-content-wrapper {
-  background: var(--color-surface-2);
-  border: 1px solid var(--color-border);
-  color: var(--color-mist);
+  background: var(--surface);
+  border: 1px solid var(--border-muted);
+  color: var(--text-primary);
   border-radius: 10px;
-  box-shadow: var(--shadow-panel);
+  box-shadow: var(--shadow-panel-token);
 }
-.leaflet-popup-tip { background: var(--color-surface-2); }
+.leaflet-popup-tip { background: var(--surface); }
 .leaflet-popup-content { margin: 10px 12px 16px; line-height: 1.45; }
-.leaflet-popup-close-button { color: var(--color-muted); }
+.leaflet-popup-close-button { color: var(--text-secondary); }
 .leaflet-control-attribution {
-  background: rgba(7, 12, 10, 0.65);
+  background: var(--map-attribution-bg);
   backdrop-filter: blur(6px);
-  color: var(--color-muted);
+  color: var(--text-secondary);
   font-size: 11px;
   padding: 2px 8px;
   border-radius: 4px;
 }
-.leaflet-control-attribution a { color: var(--color-mist-soft); text-decoration: underline; }
+.leaflet-control-attribution a { color: var(--text-primary); text-decoration: underline; }
 
 /* Utilities */
 .border-gradient {
@@ -116,7 +276,7 @@ input, select, textarea {
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(52, 211, 153, 0.35), rgba(129, 140, 248, 0.25));
+  background: linear-gradient(135deg, var(--accent-light), var(--accent-green));
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: destination-out;
   mask-composite: exclude;
@@ -126,9 +286,9 @@ input, select, textarea {
 .text-balance { text-wrap: balance; }
 
 .glass-panel {
-  background: rgba(13, 23, 20, 0.6);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--color-border);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-panel-token);
 }
 
 /* Reveal animation (subtle) */
@@ -138,5 +298,5 @@ input, select, textarea {
 }
 .reveal { animation: fadeInUp 0.45s ease-out both; }
 
-/* Map map container helper */
+/* Map container helper */
 .map-responsive { width: 100%; height: 100%; min-height: 0; }
