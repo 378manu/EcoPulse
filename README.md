@@ -1,3 +1,5 @@
+# EcoPulse
+Environmental information is spread across many apps and often shows only city-wide numbers. People see values like AQI, temperature, and UV, but they struggle to understand what they mean together or what to do. EcoPulse brings this data into one place, maps neighbourhood risk, and gives clear, practical guidance
 # EcoPulse 2.0
 
 EcoPulse 2.0 is an environmental intelligence platform that collects location-based weather and air-quality data, aggregates observations into neighbourhood-level H3 resolution 7 hexagons in PostgreSQL/PostGIS, calculates a prototype Combined Stress Index (CSI), produces deterministic rule-based recommendations, and optionally generates a strictly validated plain-language AI explanation.
