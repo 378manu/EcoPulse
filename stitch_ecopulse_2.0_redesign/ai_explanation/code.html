@@ -1,0 +1,315 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Explanation — EcoPulse 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#070c0a',
+        'surface': '#0d1714',
+        'surface-card': '#111e19',
+        'surface-hover': '#162620',
+        'on-surface': '#dbe7e1',
+        'on-surface-muted': '#8ba79a',
+        'border-subtle': '#1d2c25',
+        'border-strong': '#21322b',
+        'primary': '#10b981',
+        'on-primary': '#002113',
+        'primary-bright': '#34d399',
+        'primary-container': '#003824',
+        'on-primary-container': '#6FFBBE',
+        'warning': '#f59e0b',
+        'on-warning': '#2A1700',
+        'warning-container': '#2A1700',
+        'on-warning-container': '#FFDDB8',
+        'alert': '#f43f5e',
+        'on-alert': '#40000D',
+        'alert-container': '#40000D',
+        'on-alert-container': '#FFDADB',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-canvas text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row bg-canvas" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Desktop Left Sidebar (288px) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-[288px] lg:shrink-0 min-h-[1024px] bg-surface border-r border-border-subtle justify-between p-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-9 h-9 rounded-md bg-primary-container border border-border-strong flex items-center justify-center text-primary-bright shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">eco</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">EcoPulse 2.0</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-muted">Environmental Intel</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary Navigation" class="flex flex-col gap-1.5">
+          <a href="../home-overview/HomeOverview.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT text-on-surface-muted hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Home</span>
+          </a>
+          <a href="../location-monitoring/LocationMonitoring.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT text-on-surface-muted hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">thermostat</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Monitoring</span>
+          </a>
+          <a href="../recommendations/Recommendations.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT text-on-surface-muted hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Recommendations</span>
+          </a>
+          <a href="../h3-risk-map/H3RiskMap.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT text-on-surface-muted hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hexagon</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">H3 Risk Map</span>
+          </a>
+          <a href="../csi-score/CSIScore.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT text-on-surface-muted hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">CSI Score</span>
+          </a>
+          <a href="../ai-explanation/AIExplanation.html" aria-current="page" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT bg-primary-container text-on-primary-container border border-border-strong transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">AI Explanation</span>
+          </a>
+          <a href="../profile/Profile.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-DEFAULT text-on-surface-muted hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Profile</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-border-subtle flex flex-col gap-1 px-2">
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-muted">H3 Resolution 8 Grid</span>
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Open-Meteo · CAMS AQ</span>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
+      <!-- Mobile Topbar -->
+      <header class="lg:hidden flex items-center justify-between px-4 py-3 bg-surface border-b border-border-subtle">
+        <div class="flex items-center gap-2.5">
+          <button type="button" aria-label="Open navigation menu" class="w-9 h-9 rounded-DEFAULT bg-surface-card border border-border-subtle flex items-center justify-center text-on-surface">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+          </button>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">AI Explanation</span>
+        </div>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm text-primary-bright px-2.5 py-1 rounded-full bg-primary-container border border-border-strong">37.77, -122.42</span>
+      </header>
+
+      <!-- Desktop Unified Location Bar Header -->
+      <header class="hidden lg:flex items-center justify-between gap-4 px-8 py-3.5 bg-surface border-b border-border-subtle">
+        <div class="flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-surface-card border border-border-subtle">
+          <span class="material-symbols-outlined text-[16px] text-primary-bright" aria-hidden="true">location_on</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Active Location</span>
+          <span class="text-on-surface-muted">·</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface-muted tabular-nums">37.7749, -122.4194</span>
+          <span class="text-on-surface-muted">·</span>
+          <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary-bright">8828308281fffff</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-surface-card text-on-surface border border-border-subtle hover:bg-surface-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px] text-primary-bright" aria-hidden="true">my_location</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Use my location</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-surface-card text-on-surface border border-border-subtle hover:bg-surface-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Refresh</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-DEFAULT bg-surface-card text-on-surface border border-border-strong hover:bg-surface-hover transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Change</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 px-4 lg:px-8 py-6 lg:py-8 max-w-5xl w-full mx-auto flex flex-col gap-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">AI Risk Explanation</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+              Plain-language synthesis grounded strictly in structured EcoPulse telemetry.
+            </p>
+          </div>
+          <div class="inline-flex items-center p-1 rounded-DEFAULT bg-surface-card border border-border-subtle self-start">
+            <button type="button" onclick="setAiState(&#39;active&#39;)" id="ai-tab-active" class="px-3 py-1.5 rounded-sm bg-primary-container text-on-primary-container font-label text-label-md">Active</button>
+            <button type="button" onclick="setAiState(&#39;error&#39;)" id="ai-tab-error" class="px-3 py-1.5 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md">Fallback Error</button>
+          </div>
+        </div>
+
+        <!-- Active Editorial Reading Card -->
+        <article id="ai-active" class="p-6 lg:p-8 rounded-lg bg-surface-card border border-primary flex flex-col gap-6">
+          <header class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-border-subtle">
+            <div class="flex flex-wrap items-center gap-3">
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-DEFAULT bg-primary text-on-primary hover:bg-primary-bright transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Explain Current Conditions</span>
+              </button>
+              <span class="px-2.5 py-1 rounded-full bg-surface-hover text-on-surface-muted border border-border-strong font-mono text-label-sm">gemini-3.5-flash-lite</span>
+              <span class="px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container border border-border-strong font-mono text-label-sm">Generated from EcoPulse data.</span>
+            </div>
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Copy explanation text" class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT bg-surface text-on-surface-muted border border-border-subtle hover:bg-surface-hover hover:text-on-surface transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+            </button>
+          </header>
+
+          <!-- Editorial Prose -->
+          <div class="max-w-prose flex flex-col gap-4 leading-relaxed">
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface text-pretty">
+              Conditions in San Francisco — Civic Center currently reflect moderate combined environmental stress (CSI 46), driven evenly by warm afternoon thermal load and moderately elevated fine particulates.
+            </p>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-muted text-pretty">
+              Measured air temperature sits at 24.6 °C with an apparent temperature of 26.1 °C and 58% relative humidity, producing a Heat Risk sub-score of 50. Meanwhile, model-based PM2.5 (18.4 µg/m³) and NO2 (27.8 µg/m³) contribute to an Air Risk sub-score of 42. For routine outdoor errands, staying hydrated and seeking shade during peak UV (6.4) is sufficient.
+            </p>
+          </div>
+
+          <!-- Compact 4-Column Structured Backend Values Strip -->
+          <section aria-label="Structured Backend Values" class="flex flex-col gap-2.5 pt-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Structured Backend Values</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-md bg-surface border border-border-subtle flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-muted">Air Risk</span>
+                <span data-design-text-token="headline-md" class="font-display text-headline-md text-on-surface tabular-nums">42</span>
+              </div>
+              <div class="p-3.5 rounded-md bg-surface border border-border-subtle flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-muted">Heat Risk</span>
+                <span data-design-text-token="headline-md" class="font-display text-headline-md text-warning tabular-nums">50</span>
+              </div>
+              <div class="p-3.5 rounded-md bg-surface border border-border-subtle flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-muted">CSI</span>
+                <span data-design-text-token="headline-md" class="font-display text-headline-md text-warning tabular-nums">46</span>
+              </div>
+              <div class="p-3.5 rounded-md bg-surface border border-border-subtle flex flex-col gap-1">
+                <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-muted">Temperature</span>
+                <span data-design-text-token="headline-md" class="font-display text-headline-md text-on-surface tabular-nums">24.6 °C</span>
+              </div>
+            </div>
+          </section>
+
+          <footer class="pt-4 border-t border-border-subtle">
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+              This explanation is generated from EcoPulse data. It is not medical advice.
+            </p>
+          </footer>
+        </article>
+
+        <!-- Categorized Error Fallback State -->
+        <div id="ai-error" role="alert" data-component-id="alert-error" data-component-type="alert" data-component-variant="error" class="hidden p-6 rounded-lg bg-alert-container text-on-alert-container border border-alert flex items-start gap-3">
+          <span class="material-symbols-outlined text-[22px] text-alert shrink-0 mt-0.5" aria-hidden="true">error</span>
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-alert-container">Explanation unavailable: Upstream model request timed out.</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-alert-container">Structured backend values remain accessible on the Monitoring and CSI Score views.</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- Global Persistent Footer -->
+      <footer class="px-4 lg:px-8 py-4 border-t border-border-subtle bg-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-muted">Not a medical tool</span>
+        <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-muted">EcoPulse 2.0 · Environmental Intelligence</span>
+      </footer>
+    </div>
+
+    <!-- Mobile Bottom Bar -->
+    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-border-subtle grid grid-cols-5 py-2 px-1">
+      <a href="../home-overview/HomeOverview.html" class="flex flex-col items-center gap-0.5 text-on-surface-muted">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="../location-monitoring/LocationMonitoring.html" class="flex flex-col items-center gap-0.5 text-on-surface-muted">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">thermostat</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Monitor</span>
+      </a>
+      <a href="../h3-risk-map/H3RiskMap.html" class="flex flex-col items-center gap-0.5 text-on-surface-muted">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hexagon</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Map</span>
+      </a>
+      <a href="../recommendations/Recommendations.html" class="flex flex-col items-center gap-0.5 text-on-surface-muted">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">checklist</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Actions</span>
+      </a>
+      <a href="../profile/Profile.html" class="flex flex-col items-center gap-0.5 text-on-surface-muted">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">more_horiz</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+  <script>
+    function setAiState(mode) {
+      document.getElementById('ai-active').classList.toggle('hidden', mode !== 'active');
+      document.getElementById('ai-error').classList.toggle('hidden', mode !== 'error');
+      document.getElementById('ai-tab-active').className = mode === 'active'
+        ? 'px-3 py-1.5 rounded-sm bg-primary-container text-on-primary-container font-label text-label-md'
+        : 'px-3 py-1.5 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md';
+      document.getElementById('ai-tab-error').className = mode === 'error'
+        ? 'px-3 py-1.5 rounded-sm bg-primary-container text-on-primary-container font-label text-label-md'
+        : 'px-3 py-1.5 rounded-sm text-on-surface-muted hover:text-on-surface font-label text-label-md';
+    }
+  </script>
+
+
+</body></html>
